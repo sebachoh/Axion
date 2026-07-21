@@ -10,13 +10,13 @@ type Dictionary = typeof es;
 
 interface LanguageContextProps {
   locale: Locale;
-  t: (key: string) => string;
+  t: (key: string, fallback?: string) => string;
   setLocale: (locale: Locale) => void;
 }
 
 const LanguageContext = createContext<LanguageContextProps>({
   locale: 'es',
-  t: (key: string) => key,
+  t: (key: string, fallback?: string) => fallback || key.split('.').pop() || key,
   setLocale: () => {},
 });
 
@@ -45,8 +45,9 @@ export const LanguageProvider = ({ children }: { children: ReactNode }) => {
     localStorage.setItem('axion-locale', newLocale);
   };
 
-  const t = (keyPath: string): string => {
-    if (!mounted) return keyPath; // Prevent hydration mismatch by returning key or fallback
+  const t = (keyPath: string, fallback?: string): string => {
+    const defaultVal = fallback || keyPath.split('.').pop() || keyPath;
+    if (!mounted) return defaultVal; // Prevent hydration mismatch by returning key or fallback
 
     const keys = keyPath.split('.');
     let value: any = dictionaries[locale];
@@ -54,7 +55,7 @@ export const LanguageProvider = ({ children }: { children: ReactNode }) => {
       if (value && value[k]) {
         value = value[k];
       } else {
-        return keyPath; // Fallback to key path if not found
+        return defaultVal; // Fallback to original string if not found
       }
     }
     return value as string;

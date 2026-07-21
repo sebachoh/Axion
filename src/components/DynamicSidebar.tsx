@@ -265,7 +265,7 @@ export default function DynamicSidebar({ initialLayout }: DynamicSidebarProps) {
                 </button>
               </div>
             ) : (
-              <span className="sidebar-section-title">{section.title}</span>
+              <span className="sidebar-section-title">{t(`menu.${section.title}`, section.title)}</span>
             )}
 
             {/* Section Links */}
@@ -339,7 +339,7 @@ export default function DynamicSidebar({ initialLayout }: DynamicSidebarProps) {
                     </div>
                   ) : (
                     /* STANDARD LINK */
-                    <SidebarLink href={item.href} label={item.label} icon={getIcon(item.icon)} />
+                    <SidebarLink href={item.href} label={t(`menu.${item.label}`, item.label)} icon={getIcon(item.icon)} />
                   )}
                 </div>
               ))}
