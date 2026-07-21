@@ -3,6 +3,7 @@ import { Inter } from 'next/font/google';
 import './globals.css';
 import { Providers } from '@/components/Providers';
 import Script from 'next/script';
+import { LanguageProvider } from '@/i18n/LanguageContext';
 
 const inter = Inter({ subsets: ['latin'], display: 'swap', variable: '--font-inter' });
 
@@ -94,9 +95,11 @@ export default function RootLayout({
             `
           }}
         />
-        <Providers>
-          {children}
-        </Providers>
+        <LanguageProvider>
+          <Providers>
+            {children}
+          </Providers>
+        </LanguageProvider>
       </body>
     </html>
   );

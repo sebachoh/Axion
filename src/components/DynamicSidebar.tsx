@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
 import { saveSidebarLayout } from '@/app/actions/sidebarActions';
+import { useLanguage } from '@/i18n/LanguageContext';
 import {
   Pencil, Check, Plus, Trash2, ArrowUp, ArrowDown, Folder,
   Terminal, ShieldCheck, Home, Calendar, Notebook, CheckSquare,
@@ -33,6 +34,7 @@ interface DynamicSidebarProps {
 
 export default function DynamicSidebar({ initialLayout }: DynamicSidebarProps) {
   const pathname = usePathname();
+  const { t } = useLanguage();
   const [layout, setLayout] = useState<SidebarSection[]>(initialLayout);
   const [isEditing, setIsEditing] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
@@ -161,7 +163,7 @@ export default function DynamicSidebar({ initialLayout }: DynamicSidebarProps) {
     const newSection: SidebarSection = {
       id: `sec-${crypto.randomUUID()}`,
       type: 'section',
-      title: 'Nueva División',
+      title: t('sidebar.newDivision'),
       items: []
     };
     setLayout([...layout, newSection]);
@@ -172,7 +174,7 @@ export default function DynamicSidebar({ initialLayout }: DynamicSidebarProps) {
     const newItem: SidebarItem = {
       id: crypto.randomUUID(),
       href: '/workspace/nuevo',
-      label: 'Nuevo Enlace',
+      label: t('sidebar.addLink'),
       icon: 'link'
     };
     newLayout[secIndex].items.push(newItem);
@@ -243,21 +245,21 @@ export default function DynamicSidebar({ initialLayout }: DynamicSidebarProps) {
                 <button
                   onClick={() => moveSection(secIndex, 'up')}
                   style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--color-text-muted)', display: 'flex', alignItems: 'center', padding: '2px' }}
-                  title="Subir sección"
+                  title={t('sidebar.moveUp')}
                 >
                   <ArrowUp size={12} />
                 </button>
                 <button
                   onClick={() => moveSection(secIndex, 'down')}
                   style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--color-text-muted)', display: 'flex', alignItems: 'center', padding: '2px' }}
-                  title="Bajar sección"
+                  title={t('sidebar.moveDown')}
                 >
                   <ArrowDown size={12} />
                 </button>
                 <button
                   onClick={() => deleteSection(secIndex)}
                   style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#ff6b6b', display: 'flex', alignItems: 'center', padding: '2px' }}
-                  title="Eliminar sección"
+                  title={t('sidebar.deleteSection')}
                 >
                   <Trash2 size={12} />
                 </button>
@@ -361,7 +363,7 @@ export default function DynamicSidebar({ initialLayout }: DynamicSidebarProps) {
                     gap: '4px'
                   }}
                 >
-                  <Plus size={12} /> Añadir Enlace
+                  <Plus size={12} /> {t('sidebar.addLink')}
                 </button>
               )}
             </div>
@@ -383,7 +385,7 @@ export default function DynamicSidebar({ initialLayout }: DynamicSidebarProps) {
               border: '1px dashed var(--glass-border)'
             }}
           >
-            <Plus size={14} /> Crear Nueva División
+            <Plus size={14} /> {t('sidebar.createNewDivision')}
           </button>
         )}
 
@@ -426,7 +428,7 @@ export default function DynamicSidebar({ initialLayout }: DynamicSidebarProps) {
               e.currentTarget.style.background = 'var(--glass-bg, rgba(255,255,255,0.03))';
               e.currentTarget.style.borderColor = 'var(--glass-border, rgba(255,255,255,0.08))';
             }}
-            title={isEditing ? "Guardar cambios" : "Editar menú lateral"}
+            title={isEditing ? t('sidebar.saveChanges') : t('sidebar.editMenu')}
           >
             {isSaving ? (
               <div style={{ width: '18px', height: '18px', borderRadius: '50%', border: '2px solid currentColor', borderTopColor: 'transparent', animation: 'spin 1s linear infinite' }} />

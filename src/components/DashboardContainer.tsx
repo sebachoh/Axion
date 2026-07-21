@@ -5,6 +5,8 @@ import { ChevronLeft, ChevronRight, Menu } from 'lucide-react';
 import Link from 'next/link';
 import UserProfile from '@/components/UserProfile';
 import DynamicSidebar from '@/components/DynamicSidebar';
+import LanguagePicker from '@/components/LanguagePicker';
+import { useLanguage } from '@/i18n/LanguageContext';
 
 interface DashboardContainerProps {
   initialLayout: any;
@@ -15,6 +17,7 @@ interface DashboardContainerProps {
 export default function DashboardContainer({ initialLayout, user, children }: DashboardContainerProps) {
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [mounted, setMounted] = useState(false);
+  const { t } = useLanguage();
 
   // Load sidebar preference from localStorage on mount
   useEffect(() => {
@@ -68,7 +71,7 @@ export default function DashboardContainer({ initialLayout, user, children }: Da
             e.currentTarget.style.background = 'var(--glass-bg, rgba(20, 20, 20, 0.6))';
             e.currentTarget.style.borderColor = 'var(--glass-border, rgba(255, 255, 255, 0.08))';
           }}
-          title="Mostrar menú lateral"
+          title={t('sidebar.showSidebar')}
         >
           <ChevronRight size={18} />
         </button>
@@ -151,7 +154,7 @@ export default function DashboardContainer({ initialLayout, user, children }: Da
               e.currentTarget.style.color = 'var(--color-text-muted, rgba(255, 255, 255, 0.5))';
               e.currentTarget.style.transform = 'scale(1)';
             }}
-            title="Ocultar menú lateral"
+            title={t('sidebar.hideSidebar')}
           >
             <ChevronLeft size={15} />
           </button>
@@ -167,8 +170,14 @@ export default function DashboardContainer({ initialLayout, user, children }: Da
           borderTop: '1px solid var(--glass-border)', 
           flexShrink: 0,
           opacity: isCollapsed ? 0 : 1,
-          transition: 'opacity 0.2s ease-in-out'
+          transition: 'opacity 0.2s ease-in-out',
+          display: 'flex',
+          flexDirection: 'column',
+          gap: '1rem'
         }}>
+          <div style={{ padding: '0 0.5rem', display: 'flex', justifyContent: 'center' }}>
+            <LanguagePicker />
+          </div>
           <UserProfile user={user} />
         </div>
       </aside>
