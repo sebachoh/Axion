@@ -1,6 +1,7 @@
 import db from '@/infrastructure/db/sqlite';
 import FinanceDashboard, { Transaction, FinGoal } from '@/components/FinanceDashboard';
 import { auth } from '@/auth';
+import { getDictionary } from '@/i18n/server';
 
 async function getData(userId: string) {
   const transactions = await db.prepare('SELECT id, type, amount, category, description, date FROM finance_transactions WHERE user_id = ? ORDER BY date DESC, created_at DESC').all(userId) as Transaction[];
@@ -18,11 +19,13 @@ export default async function FinanzasPage() {
 
   const { transactions, goals, budgets } = await getData(userId);
 
+  const { t } = await getDictionary();
+
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '2rem' }}>
       <header>
-        <h1 className="page-title" style={{ fontSize: '3rem', fontWeight: 800 }}>Wealth Engine</h1>
-        <p className="page-subtitle">Control total sobre tu capital y metas financieras.</p>
+        <h1 className="page-title" style={{ fontSize: '3rem', fontWeight: 800 }}>{t('finanzas.title')}</h1>
+        <p className="page-subtitle">{t('finanzas.subtitle')}</p>
       </header>
 
       <FinanceDashboard transactions={transactions} goals={goals} budgets={budgets} />

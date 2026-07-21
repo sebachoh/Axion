@@ -3,6 +3,7 @@ import db from '@/infrastructure/db/sqlite';
 import { auth } from '@/auth';
 import { redirect } from 'next/navigation';
 import FinanceAnalytics from '@/components/FinanceAnalytics';
+import { getDictionary } from '@/i18n/server';
 
 export const dynamic = 'force-dynamic';
 
@@ -21,15 +22,16 @@ export default async function FinanzasGraficasPage() {
   }
 
   const { transactions, budgets } = await getData(userId);
+  const { t } = await getDictionary();
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '2rem' }}>
       <header style={{ paddingBottom: '1rem', borderBottom: '1px solid var(--glass-border)' }}>
         <Link href="/finanzas" style={{ color: 'var(--color-text-muted)', textDecoration: 'none', fontSize: '0.9rem', display: 'inline-block', marginBottom: '1rem' }}>
-          ← Volver a Wealth Engine
+          {t('finanzas.backToEngine')}
         </Link>
-        <h1 className="page-title" style={{ margin: 0, fontSize: '2.5rem', fontWeight: 800 }}>Analítica Financiera 📊</h1>
-        <p className="page-subtitle" style={{ marginTop: '0.5rem' }}>Visualización interactiva de gastos, balances y metas de presupuesto.</p>
+        <h1 className="page-title" style={{ margin: 0, fontSize: '2.5rem', fontWeight: 800 }}>{t('finanzas.analyticsTitle')}</h1>
+        <p className="page-subtitle" style={{ marginTop: '0.5rem' }}>{t('finanzas.analyticsSubtitle')}</p>
       </header>
 
       <FinanceAnalytics transactions={transactions} budgets={budgets} />
