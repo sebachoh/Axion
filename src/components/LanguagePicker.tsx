@@ -79,7 +79,9 @@ export default function LanguagePicker() {
                 key={lang.code}
                 onClick={() => {
                   setLocale(lang.code);
+                  document.cookie = `axion-locale=${lang.code}; path=/; max-age=31536000`;
                   setIsOpen(false);
+                  window.location.reload(); // Recargar para actualizar los Server Components
                 }}
                 style={{
                   background: locale === lang.code ? 'rgba(255, 255, 255, 0.1)' : 'transparent',
