@@ -2,11 +2,11 @@
 
 import { useLanguage } from '@/i18n/LanguageContext';
 
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useMemo } from 'react';
 import { Task } from '@/core/domain/Task';
 import { addTask, updateTaskStatus, deleteTask, reorderTasks, updateTask } from '@/app/(dashboard)/workspace/tareas/actions';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Pencil, Zap, Calendar, Cloud, CheckCircle } from 'lucide-react';
+import { Pencil, Calendar, CheckCircle, Circle, LayoutGrid, List, AlertCircle, Clock, Inbox, Tag } from 'lucide-react';
 
 interface Props {
   initialTasks: Task[];
@@ -15,34 +15,29 @@ interface Props {
 export default function TareasDashboard({ initialTasks }: Props) {
   const { t } = useLanguage();
 
-  const [filterPriority, setFilterPriority] = useState<string>('all');
+  const [groupBy, setGroupBy] = useState<'date' | 'priority'>('date');
+  const [viewType, setViewType] = useState<'board' | 'list'>('list');
   const [showQuickAdd, setShowQuickAdd] = useState(false);
   const [editingTaskId, setEditingTaskId] = useState<string | null>(null);
 
-  // Convert timestamps mapping since Server Actions pass Date objects or strings
-  const tasks = initialTasks.map(t => ({
-    ...t,
-    createdAt: new Date(t.createdAt)
-  }));
+  // Convert timestamps
+  const tasks = useMemo(() => {
+    return initialTasks.map(t => ({
+      ...t,
+      createdAt: new Date(t.createdAt)
+    }));
+  }, [initialTasks]);
 
-  const getPriorityColor = (priority: string) => {
+  const getPriorityInfo = (priority: string) => {
     switch(priority) {
-      case 'high': return '#ff6b6b';
-      case 'medium': return '#feca57';
-      case 'low': return '#1dd1a1';
-      default: return 'var(--color-text-muted)';
+      case 'high': return { color: '#ff4757', icon: <AlertCircle size={14} />, label: t('workspace.high') || 'Alta' };
+      case 'medium': return { color: '#ffa502', icon: <Clock size={14} />, label: t('workspace.medium') || 'Media' };
+      case 'low': return { color: '#2ed573', icon: <Circle size={14} />, label: t('workspace.low') || 'Baja' };
+      default: return { color: 'var(--color-text-muted)', icon: <Circle size={14} />, label: priority };
     }
   };
 
-  const getPriorityBg = (priority: string) => `${getPriorityColor(priority)}18`;
-  const getPriorityBorder = (priority: string) => `1px solid ${getPriorityColor(priority)}40`;
-
-  const filteredTasks = tasks.filter(t => {
-    if (filterPriority === 'all') return true;
-    return t.priority === filterPriority;
-  });
-
-  // Date classification
+  // Date classification logic
   const todayDate = new Date();
   todayDate.setHours(0, 0, 0, 0);
 
@@ -52,324 +47,262 @@ export default function TareasDashboard({ initialTasks }: Props) {
     return Math.ceil(diffTime / (1000 * 60 * 60 * 24));
   };
 
-  const tasksHoy = filteredTasks.filter(t => t.deadline && getDaysDiff(t.deadline) <= 0 && t.status !== 'done');
-  const tasksProximos7 = filteredTasks.filter(t => t.deadline && getDaysDiff(t.deadline) > 0 && t.status !== 'done');
-  const tasksSinFecha = filteredTasks.filter(t => (!t.deadline || String(t.deadline).trim() === '') && t.status !== 'done');
-  const tasksDone = filteredTasks.filter(t => t.status === 'done');
+  const tasksPending = tasks.filter(t => t.status !== 'done');
+  const tasksDone = tasks.filter(t => t.status === 'done');
 
-  // Drag-and-drop for pending tasks (only the ones with no deadline)
-  const dragItem = useRef<number | null>(null);
-  const dragOverItem = useRef<number | null>(null);
-  const [draggingIdx, setDraggingIdx] = useState<number | null>(null);
-  const [pendingOrder, setPendingOrder] = useState<Task[]>([]);
+  // Groups Definition
+  type Group = { id: string; label: string; tasks: Task[]; color: string; icon?: React.ReactNode };
+  let groups: Group[] = [];
 
-  useEffect(() => {
-    setPendingOrder(filteredTasks.filter(t => (!t.deadline || String(t.deadline).trim() === '') && t.status !== 'done'));
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [filterPriority, initialTasks.length]);
+  if (groupBy === 'date') {
+    groups = [
+      { id: 'today', label: t('workspace.forToday') || 'Hoy', color: '#ff4757', icon: <AlertCircle size={16} />, tasks: tasksPending.filter(t => t.deadline && getDaysDiff(t.deadline) <= 0) },
+      { id: 'upcoming', label: t('workspace.next7Days') || 'Próximos Días', color: '#ffa502', icon: <Calendar size={16} />, tasks: tasksPending.filter(t => t.deadline && getDaysDiff(t.deadline) > 0) },
+      { id: 'nodate', label: t('workspace.noDate') || 'Sin Fecha', color: '#7bed9f', icon: <Inbox size={16} />, tasks: tasksPending.filter(t => (!t.deadline || String(t.deadline).trim() === '')) },
+    ];
+  } else {
+    groups = [
+      { id: 'high', label: t('workspace.high') || 'Alta Prioridad', color: '#ff4757', icon: <AlertCircle size={16} />, tasks: tasksPending.filter(t => t.priority === 'high') },
+      { id: 'medium', label: t('workspace.medium') || 'Media Prioridad', color: '#ffa502', icon: <Clock size={16} />, tasks: tasksPending.filter(t => t.priority === 'medium') },
+      { id: 'low', label: t('workspace.low') || 'Baja Prioridad', color: '#2ed573', icon: <Circle size={16} />, tasks: tasksPending.filter(t => t.priority === 'low') },
+    ];
+  }
 
-  const handleDragStart = (index: number) => { dragItem.current = index; setDraggingIdx(index); };
-  const handleDragEnter = (index: number) => { dragOverItem.current = index; };
-  const handleDragEnd = async () => {
-    setDraggingIdx(null);
-    if (dragItem.current === null || dragOverItem.current === null) return;
-    if (dragItem.current === dragOverItem.current) return;
-    const copy = [...pendingOrder];
-    const dragged = copy.splice(dragItem.current, 1)[0];
-    copy.splice(dragOverItem.current, 0, dragged);
-    dragItem.current = null;
-    dragOverItem.current = null;
-    setPendingOrder(copy);
-    await reorderTasks(copy.map(t => t.id));
+  const renderTaskContent = (task: Task) => {
+    const pInfo = getPriorityInfo(task.priority);
+    return (
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', flex: 1, minWidth: 0, paddingRight: '8px' }}>
+        <span style={{
+          fontWeight: 500, fontSize: '0.95rem', lineHeight: '1.4',
+          textDecoration: task.status === 'done' ? 'line-through' : 'none',
+          color: task.status === 'done' ? 'var(--color-text-muted)' : 'var(--color-text)',
+          wordBreak: 'break-word', letterSpacing: '-0.01em'
+        }}>
+          {task.title}
+        </span>
+        
+        {(task.notes || task.deadline || groupBy === 'date') && (
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', alignItems: 'center', fontSize: '0.75rem', fontWeight: 500 }}>
+            {task.deadline && (
+              <span style={{ 
+                display: 'flex', alignItems: 'center', gap: '4px',
+                color: getDaysDiff(task.deadline) < 0 && task.status !== 'done' ? '#ff4757' : 'var(--color-text-muted)',
+                background: 'rgba(120, 120, 120, 0.08)', padding: '2px 8px', borderRadius: '4px'
+              }}>
+                <Calendar size={12} />
+                {task.deadline}
+              </span>
+            )}
+            {groupBy === 'date' && task.status !== 'done' && (
+              <span style={{ display: 'flex', alignItems: 'center', gap: '4px', color: pInfo.color, opacity: 0.9 }}>
+                {pInfo.icon}
+                {pInfo.label}
+              </span>
+            )}
+            {task.notes && (
+              <span style={{ color: 'var(--color-text-muted)', opacity: 0.8, display: '-webkit-box', WebkitLineClamp: 1, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
+                {task.notes}
+              </span>
+            )}
+          </div>
+        )}
+      </div>
+    );
   };
 
-  const renderTaskCard = (task: Task, isDraggable = false, index = 0) => {
+  const renderTaskCard = (task: Task) => {
     if (editingTaskId === task.id) {
       return (
         <motion.form 
-          key={task.id}
-          initial={{ opacity: 0, y: 5 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -5 }}
+          key={task.id} layout
+          initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
           action={async (fd) => { await updateTask(task.id, fd); setEditingTaskId(null); }} 
           style={{
-            display: 'flex', flexDirection: 'column', gap: '0.5rem', padding: '0.85rem 1rem',
-            borderRadius: '10px',
-            background: 'var(--glass-bg)',
-            border: '1px solid var(--glass-border)',
-            width: '100%',
-            backdropFilter: 'blur(30px)'
+            display: 'flex', flexDirection: 'column', gap: '0.75rem', padding: '1rem',
+            borderRadius: '12px', background: 'var(--glass-bg)', border: '1px solid var(--glass-border)',
+            width: '100%', boxShadow: 'var(--glass-shadow)'
           }}
         >
-          <input type="text" name="title" defaultValue={task.title} required style={{
-            padding: '6px 10px', borderRadius: '6px', border: '1px solid var(--glass-border)',
-            background: 'rgba(255,255,255,0.05)', color: 'var(--color-text)', outline: 'none',
-            fontSize: '0.9rem'
-          }} />
-          <div style={{ display: 'flex', gap: '8px' }}>
-            <select name="priority" defaultValue={task.priority} style={{
-              padding: '6px', borderRadius: '6px', border: '1px solid var(--glass-border)',
-              background: 'rgba(255,255,255,0.05)', color: 'var(--color-text)', outline: 'none', fontSize: '0.85rem'
-            }}>
-              <option value="low" style={{ color: 'black' }}>⬇ Baja</option>
-              <option value="medium" style={{ color: 'black' }}>➡ Media</option>
-              <option value="high" style={{ color: 'black' }}>⬆ Alta</option>
+          <input type="text" name="title" defaultValue={task.title} required autoFocus
+            style={{ padding: '8px 12px', borderRadius: '8px', border: '1px solid rgba(120,120,120,0.2)', background: 'transparent', color: 'var(--color-text)', outline: 'none', fontSize: '0.95rem', fontWeight: 500 }} 
+          />
+          <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
+            <select name="priority" defaultValue={task.priority} style={{ padding: '8px 12px', borderRadius: '8px', border: '1px solid rgba(120,120,120,0.2)', background: 'transparent', color: 'var(--color-text)', outline: 'none', fontSize: '0.85rem' }}>
+              <option value="low" style={{color: '#000'}}>⬇ {t('workspace.low') || 'Baja'}</option>
+              <option value="medium" style={{color: '#000'}}>➡ {t('workspace.medium') || 'Media'}</option>
+              <option value="high" style={{color: '#000'}}>⬆ {t('workspace.high') || 'Alta'}</option>
             </select>
-            <input type="date" name="deadline" defaultValue={task.deadline || ''} style={{
-              padding: '6px', borderRadius: '6px', border: '1px solid var(--glass-border)',
-              background: 'rgba(255,255,255,0.05)', color: 'var(--color-text)', outline: 'none', fontSize: '0.85rem'
-            }} />
+            <input type="date" name="deadline" defaultValue={task.deadline || ''} style={{ padding: '8px 12px', borderRadius: '8px', border: '1px solid rgba(120,120,120,0.2)', background: 'transparent', color: 'var(--color-text)', outline: 'none', fontSize: '0.85rem' }} />
           </div>
-          <input type="text" name="notes" defaultValue={task.notes || ''} placeholder="Nota (opcional)" style={{
-            padding: '6px 10px', borderRadius: '6px', border: '1px solid var(--glass-border)',
-            background: 'rgba(255,255,255,0.05)', color: 'var(--color-text)', outline: 'none', fontSize: '0.85rem'
-          }} />
-          <div style={{ display: 'flex', gap: '8px', justifyContent: 'flex-end' }}>
-            <button type="button" onClick={() => setEditingTaskId(null)} style={{
-              padding: '4px 10px', borderRadius: '6px', border: 'none',
-              background: 'rgba(255,255,255,0.1)', color: 'var(--color-text)', fontWeight: 600,
-              cursor: 'pointer', fontSize: '0.8rem'
-            }}>{t('workspace.cancel')}</button>
-            <button type="submit" style={{
-              padding: '4px 10px', borderRadius: '6px', border: 'none',
-              background: 'var(--color-text)', color: 'var(--color-bg)', fontWeight: 700,
-              cursor: 'pointer', fontSize: '0.8rem'
-            }}>{t('workspace.save')}</button>
+          <input type="text" name="notes" defaultValue={task.notes || ''} placeholder="Nota (opcional)" style={{ padding: '8px 12px', borderRadius: '8px', border: '1px solid rgba(120,120,120,0.2)', background: 'transparent', color: 'var(--color-text)', outline: 'none', fontSize: '0.85rem' }} />
+          <div style={{ display: 'flex', gap: '8px', justifyContent: 'flex-end', marginTop: '4px' }}>
+            <button type="button" onClick={() => setEditingTaskId(null)} style={{ padding: '6px 14px', borderRadius: '8px', border: 'none', background: 'transparent', color: 'var(--color-text-muted)', fontWeight: 600, cursor: 'pointer', fontSize: '0.85rem' }}>{t('workspace.cancel') || 'Cancelar'}</button>
+            <button type="submit" style={{ padding: '6px 14px', borderRadius: '8px', border: 'none', background: 'var(--color-text)', color: 'var(--color-bg)', fontWeight: 600, cursor: 'pointer', fontSize: '0.85rem' }}>{t('workspace.save') || 'Guardar'}</button>
           </div>
         </motion.form>
       );
     }
 
+    const pInfo = getPriorityInfo(task.priority);
+    
     return (
       <motion.div
-        key={task.id}
-        layout
-        initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        exit={{ 
-          opacity: 0, 
-          x: -50,
-          height: 0,
-          paddingTop: 0,
-          paddingBottom: 0,
-          marginTop: 0,
-          marginBottom: 0,
-          overflow: 'hidden',
-          transition: { duration: 0.3, ease: 'easeInOut' }
-        }}
-        draggable={isDraggable}
-        onDragStart={isDraggable ? () => handleDragStart(index) : undefined}
-        onDragEnter={isDraggable ? () => handleDragEnter(index) : undefined}
-        onDragEnd={isDraggable ? handleDragEnd : undefined}
-        onDragOver={isDraggable ? e => e.preventDefault() : undefined}
+        key={task.id} layout
+        initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, scale: 0.95 }}
         style={{
-          display: 'flex', gap: '0.75rem', padding: '0.85rem 1rem',
-          borderRadius: '10px',
-          background: isDraggable && draggingIdx === index ? 'rgba(255,255,255,0.08)' : getPriorityBg(task.priority),
-          border: getPriorityBorder(task.priority),
-          transition: 'background 0.2s, border 0.2s',
+          display: 'flex', gap: '1rem', padding: '1rem',
+          borderRadius: '12px',
+          background: 'var(--glass-bg)',
+          border: '1px solid rgba(120, 120, 120, 0.15)',
           alignItems: 'flex-start',
-          cursor: isDraggable ? 'grab' : 'default',
-          opacity: isDraggable && draggingIdx === index ? 0.4 : 1,
+          boxShadow: '0 2px 10px rgba(0,0,0,0.03)',
+          transition: 'all 0.2s ease',
+          position: 'relative'
         }}
+        onMouseOver={e => e.currentTarget.style.borderColor = 'rgba(120, 120, 120, 0.4)'}
+        onMouseOut={e => e.currentTarget.style.borderColor = 'rgba(120, 120, 120, 0.15)'}
       >
-        {isDraggable && (
-          <span style={{ color: 'var(--color-text-muted)', fontSize: '1rem', userSelect: 'none', paddingTop: '2px', flexShrink: 0 }}>⠿</span>
-        )}
-        <form action={updateTaskStatus.bind(null, task.id, task.status === 'done' ? 'pending' : 'done')} style={{ flexShrink: 0 }}>
+        <form action={updateTaskStatus.bind(null, task.id, task.status === 'done' ? 'pending' : 'done')} style={{ flexShrink: 0, marginTop: '2px' }}>
           <button type="submit" style={{
-            width: '18px', height: '18px', borderRadius: '50%',
-            border: `2px solid ${getPriorityColor(task.priority)}`,
-            background: task.status === 'done' ? getPriorityColor(task.priority) : 'transparent',
-            cursor: 'pointer', marginTop: '2px', display: 'flex', alignItems: 'center', justifyContent: 'center'
+            width: '20px', height: '20px', borderRadius: '50%',
+            border: task.status === 'done' ? `2px solid var(--color-text-muted)` : `2px solid ${pInfo.color}`,
+            background: task.status === 'done' ? 'var(--color-text-muted)' : 'transparent',
+            cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center',
+            transition: 'all 0.2s', opacity: task.status === 'done' ? 0.5 : 1
           }}>
-            {task.status === 'done' && <span style={{ fontSize: '8px', color: '#000', fontWeight: 900 }}>✓</span>}
+            {task.status === 'done' && <CheckCircle size={12} color="var(--color-bg)" />}
           </button>
         </form>
-        <div style={{ display: 'flex', flexDirection: 'column', flex: 1, gap: '3px', minWidth: 0 }}>
-          <span style={{
-            fontWeight: 600, fontSize: '0.9rem',
-            textDecoration: task.status === 'done' ? 'line-through' : 'none',
-            color: task.status === 'done' ? 'var(--color-text-muted)' : 'var(--color-text)',
-            whiteSpace: 'normal', wordBreak: 'break-word'
-          }}>{task.title}</span>
-          {task.notes && <span style={{ fontSize: '0.78rem', color: 'var(--color-text-muted)' }}>{task.notes}</span>}
-          <div style={{ display: 'flex', gap: '8px', marginTop: '2px', fontSize: '0.72rem', fontWeight: 600 }}>
-            <span style={{
-              color: getPriorityColor(task.priority),
-              background: `${getPriorityColor(task.priority)}20`,
-              padding: '1px 7px', borderRadius: '8px', textTransform: 'capitalize'
-            }}>{task.priority}</span>
-            {task.deadline && <span style={{ color: 'var(--color-text-muted)' }}>⏰ {task.deadline}</span>}
-          </div>
-        </div>
-        <div style={{ display: 'flex', gap: '4px', flexShrink: 0 }}>
-          <button type="button" onClick={() => setEditingTaskId(task.id)} style={{
-            background: 'transparent', border: 'none', color: 'var(--color-text-muted)',
-            cursor: 'pointer', padding: '2px 4px', fontSize: '0.9rem', flexShrink: 0, lineHeight: 1,
-            opacity: 0.5, transition: 'opacity 0.2s', display: 'flex', alignItems: 'center'
-          }}
-            onMouseOver={e => (e.currentTarget.style.opacity = '1')}
-            onMouseOut={e => (e.currentTarget.style.opacity = '0.5')}
-            title=t('workspace.editTask')
-          >
-            <Pencil size={14} />
+        
+        {renderTaskContent(task)}
+
+        <div style={{ display: 'flex', gap: '4px', flexShrink: 0, opacity: 0.6, transition: 'opacity 0.2s' }} className="task-actions">
+          <button type="button" onClick={() => setEditingTaskId(task.id)} style={{ background: 'transparent', border: 'none', color: 'var(--color-text-muted)', cursor: 'pointer', padding: '4px', borderRadius: '6px' }} onMouseOver={e => (e.currentTarget.style.background = 'rgba(120,120,120,0.1)')} onMouseOut={e => (e.currentTarget.style.background = 'transparent')}>
+            <Pencil size={15} />
           </button>
           <form action={deleteTask.bind(null, task.id)}>
-            <button type="submit" style={{
-              background: 'transparent', border: 'none', color: 'var(--color-text-muted)',
-              cursor: 'pointer', padding: '2px 4px', fontSize: '0.9rem', flexShrink: 0, lineHeight: 1,
-              opacity: 0.5, transition: 'opacity 0.2s'
-            }}
-              onMouseOver={e => (e.currentTarget.style.opacity = '1')}
-              onMouseOut={e => (e.currentTarget.style.opacity = '0.5')}
-              title=t('workspace.deleteTask')
-            >✕</button>
+            <button type="submit" style={{ background: 'transparent', border: 'none', color: 'var(--color-text-muted)', cursor: 'pointer', padding: '4px', borderRadius: '6px' }} onMouseOver={e => (e.currentTarget.style.background = 'rgba(120,120,120,0.1)')} onMouseOut={e => (e.currentTarget.style.background = 'transparent')}>
+              <span style={{ fontSize: '14px', fontWeight: 'bold' }}>✕</span>
+            </button>
           </form>
         </div>
       </motion.div>
     );
   };
 
-  const renderColumn = (list: Task[], label: string, accentColor: string, icon: React.ReactNode, emptyMsg: string, isDraggable = false) => (
-    <div className="glass-panel" style={{
-      padding: '1.5rem', borderTop: `3px solid ${accentColor}`,
-      display: 'flex', flexDirection: 'column', gap: '0', minHeight: '260px'
-    }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
-        <h3 style={{ fontSize: '1rem', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '6px' }}>
-          <span style={{ color: accentColor, display: 'flex', alignItems: 'center' }}>{icon}</span>
-          {label}
+  const renderGroup = (group: Group) => {
+    if (group.tasks.length === 0) return null;
+    return (
+      <div key={group.id} style={{ display: 'flex', flexDirection: 'column', gap: '1rem', minWidth: viewType === 'board' ? '320px' : '100%', flex: viewType === 'board' ? 1 : 'unset' }}>
+        <h3 style={{ fontSize: '0.95rem', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '8px', paddingBottom: '0.5rem', borderBottom: '1px solid rgba(120,120,120,0.15)', color: 'var(--color-text)' }}>
+          <span style={{ color: group.color, display: 'flex', alignItems: 'center' }}>{group.icon}</span>
+          {group.label}
+          <span style={{ marginLeft: 'auto', fontSize: '0.75rem', color: 'var(--color-text-muted)', background: 'rgba(120,120,120,0.1)', padding: '2px 8px', borderRadius: '12px' }}>{group.tasks.length}</span>
         </h3>
-        <span style={{
-          fontSize: '0.75rem', fontWeight: 700,
-          background: `${accentColor}25`, color: accentColor,
-          padding: '2px 10px', borderRadius: '12px'
-        }}>{list.length}</span>
-      </div>
-      {list.length === 0 ? (
-        <div style={{
-          flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center',
-          opacity: 0.4, fontSize: '0.85rem', fontStyle: 'italic', textAlign: 'center'
-        }}>{emptyMsg}</div>
-      ) : (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
           <AnimatePresence>
-            {(isDraggable ? pendingOrder : list).map((task, index) => renderTaskCard(task, isDraggable, index))}
+            {group.tasks.map(task => renderTaskCard(task))}
           </AnimatePresence>
         </div>
-      )}
-    </div>
-  );
+      </div>
+    );
+  };
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '2rem' }}>
+      
+      {/* Top Toolbar */}
+      <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '1rem' }}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '1rem' }}>
+          {/* Grouping Toggle */}
+          <div style={{ display: 'flex', background: 'rgba(120,120,120,0.1)', padding: '4px', borderRadius: '10px' }}>
+            <button onClick={() => setGroupBy('date')} style={{ display: 'flex', alignItems: 'center', gap: '6px', padding: '6px 12px', border: 'none', borderRadius: '8px', cursor: 'pointer', background: groupBy === 'date' ? 'var(--glass-bg)' : 'transparent', color: groupBy === 'date' ? 'var(--color-text)' : 'var(--color-text-muted)', fontWeight: 600, fontSize: '0.8rem', transition: 'all 0.2s', boxShadow: groupBy === 'date' ? 'var(--glass-shadow)' : 'none' }}>
+              <Calendar size={14} /> Fecha
+            </button>
+            <button onClick={() => setGroupBy('priority')} style={{ display: 'flex', alignItems: 'center', gap: '6px', padding: '6px 12px', border: 'none', borderRadius: '8px', cursor: 'pointer', background: groupBy === 'priority' ? 'var(--glass-bg)' : 'transparent', color: groupBy === 'priority' ? 'var(--color-text)' : 'var(--color-text-muted)', fontWeight: 600, fontSize: '0.8rem', transition: 'all 0.2s', boxShadow: groupBy === 'priority' ? 'var(--glass-shadow)' : 'none' }}>
+              <Tag size={14} /> Prioridad
+            </button>
+          </div>
 
-      {/* ── Top Bar: Filtros + Botón Crear ── */}
-      <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '0.75rem', justifyContent: 'space-between' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', background: 'var(--glass-bg)', padding: '6px 10px', borderRadius: '10px', border: '1px solid var(--glass-border)' }}>
-          <span style={{ fontWeight: 700, fontSize: '0.7rem', opacity: 0.5, marginRight: '4px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>{t('workspace.priority')}</span>
-          {(['all', 'high', 'medium', 'low'] as const).map(p => {
-            const labels: Record<string, string> = { all: t('workspace.all'), high: t('workspace.high'), medium: t('workspace.medium'), low: t('workspace.low') };
-            const colors: Record<string, string> = { all: '#fff', high: '#ff6b6b', medium: '#feca57', low: '#1dd1a1' };
-            const isActive = filterPriority === p;
-            return (
-              <button key={p} onClick={() => setFilterPriority(p)} style={{
-                background: isActive ? colors[p] : 'transparent',
-                color: isActive ? '#000' : 'rgba(255,255,255,0.55)',
-                border: 'none', padding: '4px 10px', borderRadius: '6px',
-                cursor: 'pointer', fontWeight: 700, fontSize: '0.75rem', 
-                textTransform: 'uppercase', letterSpacing: '0.05em',
-                transition: 'all 0.2s'
-              }}>{labels[p]}</button>
-            );
-          })}
+          {/* View Type Toggle */}
+          <div style={{ display: 'flex', background: 'rgba(120,120,120,0.1)', padding: '4px', borderRadius: '10px' }}>
+            <button onClick={() => setViewType('list')} style={{ background: viewType === 'list' ? 'var(--glass-bg)' : 'transparent', border: 'none', padding: '6px', borderRadius: '8px', cursor: 'pointer', color: viewType === 'list' ? 'var(--color-text)' : 'var(--color-text-muted)', boxShadow: viewType === 'list' ? 'var(--glass-shadow)' : 'none' }}><List size={16} /></button>
+            <button onClick={() => setViewType('board')} style={{ background: viewType === 'board' ? 'var(--glass-bg)' : 'transparent', border: 'none', padding: '6px', borderRadius: '8px', cursor: 'pointer', color: viewType === 'board' ? 'var(--color-text)' : 'var(--color-text-muted)', boxShadow: viewType === 'board' ? 'var(--glass-shadow)' : 'none' }}><LayoutGrid size={16} /></button>
+          </div>
         </div>
 
-        <button
-          onClick={() => setShowQuickAdd(v => !v)}
-          style={{
-            display: 'flex', alignItems: 'center', gap: '6px',
-            padding: '6px 16px', borderRadius: '10px', cursor: 'pointer', fontWeight: 700,
-            fontSize: '0.75rem', border: '1px solid var(--glass-border)', transition: 'all 0.2s',
-            background: showQuickAdd ? 'rgba(255, 255, 255, 0.1)' : 'var(--glass-bg)',
-            color: 'var(--color-text)',
-            textTransform: 'uppercase',
-            letterSpacing: '0.05em'
-          }}
-          onMouseOver={(e) => {
-            if (!showQuickAdd) e.currentTarget.style.background = 'rgba(255, 255, 255, 0.05)';
-          }}
-          onMouseOut={(e) => {
-            if (!showQuickAdd) e.currentTarget.style.background = 'var(--glass-bg)';
-          }}
-        >
-          {showQuickAdd ? '✕ Cancelar' : '+ Nueva Tarea'}
+        <button onClick={() => setShowQuickAdd(v => !v)} style={{
+          display: 'flex', alignItems: 'center', gap: '6px', padding: '8px 16px', borderRadius: '10px',
+          cursor: 'pointer', fontWeight: 600, fontSize: '0.85rem', border: 'none',
+          background: showQuickAdd ? 'var(--color-text-muted)' : 'var(--color-text)',
+          color: 'var(--color-bg)', transition: 'all 0.2s', boxShadow: '0 4px 12px rgba(0,0,0,0.1)'
+        }}>
+          {showQuickAdd ? '✕ Cerrar' : '+ Nueva Tarea'}
         </button>
       </div>
 
-      {/* ── Quick Add Form ── */}
-      {showQuickAdd && (
-        <form action={async (fd) => { await addTask(fd); setShowQuickAdd(false); }}
-          style={{
-            display: 'grid', gridTemplateColumns: '1fr auto auto auto auto',
-            gap: '0.75rem', alignItems: 'end',
-            background: 'var(--glass-bg)', padding: '1rem 1.25rem',
-            borderRadius: '12px', border: '1px solid var(--glass-border)',
-            backdropFilter: 'blur(30px)'
-          }}
-        >
-          <input type="text" name="title" required placeholder="¿Qué necesitas hacer?" style={{
-            padding: '10px 14px', borderRadius: '8px', border: '1px solid var(--glass-border)',
-            background: 'rgba(255,255,255,0.05)', color: 'var(--color-text)', outline: 'none',
-            fontSize: '0.9rem', minWidth: 0
-          }} />
-          <select name="priority" defaultValue="medium" style={{
-            padding: '10px 12px', borderRadius: '8px', border: '1px solid var(--glass-border)',
-            background: 'rgba(255,255,255,0.05)', color: 'var(--color-text)', outline: 'none', fontSize: '0.85rem'
-          }}>
-            <option value="low" style={{ color: 'black' }}>⬇ Baja</option>
-            <option value="medium" style={{ color: 'black' }}>➡ Media</option>
-            <option value="high" style={{ color: 'black' }}>⬆ Alta</option>
-          </select>
-          <input type="date" name="deadline" style={{
-            padding: '10px', borderRadius: '8px', border: '1px solid var(--glass-border)',
-            background: 'rgba(255,255,255,0.05)', color: 'var(--color-text)', outline: 'none', fontSize: '0.85rem'
-          }} />
-          <input type="text" name="notes" placeholder="Nota (opcional)" style={{
-            padding: '10px', borderRadius: '8px', border: '1px solid var(--glass-border)',
-            background: 'rgba(255,255,255,0.05)', color: 'var(--color-text)', outline: 'none', fontSize: '0.85rem'
-          }} />
-          <button type="submit" style={{
-            padding: '10px 18px', borderRadius: '8px', border: 'none',
-            background: 'var(--color-text)', color: 'var(--color-bg)', fontWeight: 700,
-            cursor: 'pointer', fontSize: '0.85rem', whiteSpace: 'nowrap'
-          }}>{t('workspace.addArrow')}</button>
-        </form>
-      )}
+      {/* Quick Add Form */}
+      <AnimatePresence>
+        {showQuickAdd && (
+          <motion.form 
+            initial={{ opacity: 0, height: 0, y: -10 }} animate={{ opacity: 1, height: 'auto', y: 0 }} exit={{ opacity: 0, height: 0, y: -10 }}
+            action={async (fd) => { await addTask(fd); setShowQuickAdd(false); }}
+            style={{
+              display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '1rem', alignItems: 'end',
+              background: 'var(--glass-bg)', padding: '1.5rem', borderRadius: '16px', border: '1px solid var(--glass-border)',
+              boxShadow: 'var(--glass-shadow)', overflow: 'hidden'
+            }}
+          >
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', gridColumn: '1 / -1' }}>
+              <label style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--color-text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Tarea</label>
+              <input type="text" name="title" required placeholder="Escribe aquí..." autoFocus style={{ padding: '12px 14px', borderRadius: '8px', border: '1px solid rgba(120,120,120,0.2)', background: 'transparent', color: 'var(--color-text)', outline: 'none', fontSize: '0.95rem' }} />
+            </div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+              <label style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--color-text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Prioridad</label>
+              <select name="priority" defaultValue="medium" style={{ padding: '12px 14px', borderRadius: '8px', border: '1px solid rgba(120,120,120,0.2)', background: 'transparent', color: 'var(--color-text)', outline: 'none', fontSize: '0.95rem' }}>
+                <option value="low" style={{color: '#000'}}>⬇ {t('workspace.low') || 'Baja'}</option>
+                <option value="medium" style={{color: '#000'}}>➡ {t('workspace.medium') || 'Media'}</option>
+                <option value="high" style={{color: '#000'}}>⬆ {t('workspace.high') || 'Alta'}</option>
+              </select>
+            </div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+              <label style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--color-text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Fecha</label>
+              <input type="date" name="deadline" style={{ padding: '12px 14px', borderRadius: '8px', border: '1px solid rgba(120,120,120,0.2)', background: 'transparent', color: 'var(--color-text)', outline: 'none', fontSize: '0.95rem' }} />
+            </div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+              <label style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--color-text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Notas (opc)</label>
+              <input type="text" name="notes" placeholder="Detalles..." style={{ padding: '12px 14px', borderRadius: '8px', border: '1px solid rgba(120,120,120,0.2)', background: 'transparent', color: 'var(--color-text)', outline: 'none', fontSize: '0.95rem' }} />
+            </div>
+            <button type="submit" style={{ padding: '12px 20px', borderRadius: '8px', border: 'none', background: 'var(--color-text)', color: 'var(--color-bg)', fontWeight: 600, cursor: 'pointer', fontSize: '0.95rem', height: '46px' }}>
+              Crear Tarea
+            </button>
+          </motion.form>
+        )}
+      </AnimatePresence>
 
-      {/* ── Three Temporal Columns (main view) ── */}
-      <div className="tareas-grid-three">
-        {renderColumn(tasksHoy, t('workspace.forToday'), '#ff6b6b', <Zap size={16} />, t('workspace.noUrgentToday'))}
-        {renderColumn(tasksProximos7, t('workspace.next7Days'), '#feca57', <Calendar size={16} />, t('workspace.noUrgentNext'))}
-        {renderColumn(tasksSinFecha, t('workspace.noDate'), '#1dd1a1', <Cloud size={16} />, t('workspace.noFloatingTasks'), true)}
+      {/* Main Task Grid/List */}
+      <div style={{ 
+        display: 'grid', 
+        gridTemplateColumns: viewType === 'board' ? 'repeat(auto-fit, minmax(300px, 1fr))' : '1fr',
+        gap: '2rem', alignItems: 'start' 
+      }}>
+        {groups.map(renderGroup)}
       </div>
 
-      {/* ── Completed (collapsible count) ── */}
+      {tasksPending.length === 0 && (
+        <div style={{ width: '100%', padding: '4rem 1rem', textAlign: 'center', opacity: 0.5, fontStyle: 'italic', fontWeight: 500 }}>
+          🎉 Todo al día. Disfruta tu tiempo libre.
+        </div>
+      )}
+
+      {/* Completed Section */}
       {tasksDone.length > 0 && (
-        <details style={{ borderRadius: '10px', border: '1px solid var(--glass-border)', overflow: 'hidden' }}>
-          <summary style={{
-            padding: '0.85rem 1.25rem', cursor: 'pointer', fontWeight: 600, fontSize: '0.85rem',
-            background: 'var(--glass-bg)', display: 'flex', alignItems: 'center', gap: '8px',
-            listStyle: 'none'
-          }}>
-            <span style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-              <CheckCircle size={16} style={{ color: 'var(--color-text-muted)' }} />
-              Completadas
-            </span>
-            <span style={{ background: 'rgba(255,255,255,0.1)', padding: '1px 8px', borderRadius: '10px', fontSize: '0.78rem' }}>{tasksDone.length}</span>
+        <details style={{ marginTop: '2rem', background: 'transparent' }}>
+          <summary style={{ padding: '1rem 0', cursor: 'pointer', fontWeight: 600, fontSize: '0.95rem', color: 'var(--color-text-muted)', display: 'flex', alignItems: 'center', gap: '8px', listStyle: 'none', borderTop: '1px solid rgba(120,120,120,0.1)' }}>
+            <CheckCircle size={16} /> Completadas
+            <span style={{ background: 'rgba(120,120,120,0.1)', padding: '2px 10px', borderRadius: '12px', fontSize: '0.75rem' }}>{tasksDone.length}</span>
           </summary>
-          <div style={{ padding: '1rem', display: 'flex', flexDirection: 'column', gap: '0.5rem', background: 'rgba(255,255,255,0.01)' }}>
+          <div style={{ padding: '1rem 0', display: 'flex', flexDirection: 'column', gap: '0.75rem', opacity: 0.8 }}>
             <AnimatePresence>
               {tasksDone.map(task => renderTaskCard(task))}
             </AnimatePresence>

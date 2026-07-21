@@ -167,7 +167,7 @@ export const es = {
       add: 'Añadir',
     }
   },
-  finanzas: {
+  finanzas_fr: {
     title: 'Moteur de Richesse',
     subtitle: 'Contrôle total sur votre capital et vos objectifs financiers.',
     analyticsTitle: 'Analytique Financière 📊',
@@ -242,7 +242,7 @@ export const es = {
     endMonth: 'Fin du mois',
     limitWarning: 'Votre limite cumulative globale est marquée par la ligne rouge en pointillés de **€{amount}**. Restez en dessous pour atteindre votre objectif d\'épargne !',
   },
-  finanzas: {
+  finanzas_en: {
     title: 'Wealth Engine',
     subtitle: 'Total control over your capital and financial goals.',
     analyticsTitle: 'Financial Analytics 📊',
@@ -484,7 +484,7 @@ export const es = {
     }
   },
 
-  academia: {
+  academia_es2: {
     idiomas: {
       title: 'Centro de Idiomas',
       subtitle: 'Academia / Políglota',
@@ -999,8 +999,8 @@ export const en = {
     cancel: 'Cancel',
     emptyGroup: 'No visions for this group. Add one to start building your future.',
     confirmDeleteVision: 'Delete this vision?'
-  }
-academia: {
+  },
+  academia_en: {
     idiomas: {
       title: 'Language Center',
       subtitle: 'Academy / Polyglot',
@@ -1090,7 +1090,6 @@ academia: {
       freePage: 'Block-Free Page'
     }
   },
-,
   workspace: {
     all: 'All',
     high: 'High',
@@ -1118,11 +1117,11 @@ academia: {
     frozenIdeas: 'Frozen Ideas ❄️',
     newIdea: 'New Idea',
     newEntry: 'New Entry',
-    whatOnMind: 'What's on your mind?',
-    noUrgentToday: 'No urgent tasks for today.',
+    whatOnMind: "What's on your mind?",
+    noUrgentToday: "No urgent tasks for today.",
     next7Days: 'Next 7 Days',
     noUrgentNext: 'No emergencies in sight.',
-    noFloatingTasks: 'You have no floating tasks.',
+    noFloatingTasks: "You have no floating tasks.",
   }
 };
 export const fr = {
@@ -1449,13 +1448,13 @@ export const fr = {
     cancel: 'Annuler',
     emptyGroup: 'Aucune vision pour ce groupe. Ajoutez-en une pour commencer à construire votre avenir.',
     confirmDeleteVision: 'Supprimer cette vision ?'
-  }
-academia: {
+  },
+  academia_fr: {
     idiomas: {
       title: 'Centre de Langues',
       subtitle: 'Académie / Polyglotte',
       addLanguage: 'Nouvelle Langue',
-      addLanguagePurpose: 'Raison d'apprendre cette langue...',
+      addLanguagePurpose: 'Raison d\'apprendre cette langue...',
       adding: 'Ajout...',
       add: 'Ajouter',
       deleteLanguage: '🗑 Supprimer la langue',
@@ -1540,7 +1539,6 @@ academia: {
       freePage: 'Page Sans Blocs'
     }
   },
-,
   workspace: {
     all: 'Tout',
     high: 'Haute',
@@ -1552,16 +1550,16 @@ academia: {
     save: 'Enregistrer',
     add: 'Ajouter',
     addArrow: 'Ajouter →',
-    forToday: 'Pour Aujourd'hui',
+    forToday: 'Pour Aujourd\'hui',
     noDate: 'Sans Date',
     completed: 'Terminées',
     editTask: 'Modifier la tâche',
     deleteTask: 'Supprimer la tâche',
-    today: 'Aujourd'hui',
+    today: "Aujourd\'hui",
     tomorrow: 'Demain',
     syncCloud: 'Synchroniser iCloud',
     directBlock: 'Bloc Direct ⚡',
-    activityBank: 'Banque d'Activités 🏦',
+    activityBank: 'Banque d\'Activités 🏦',
     timeMetrics: 'Mesures de Temps',
     tacticalTasks: 'Tâches Tactiques 🎯',
     activeProjects: 'Projets Actifs 🚀',
@@ -1569,9 +1567,9 @@ academia: {
     newIdea: 'Nouvelle Idée',
     newEntry: 'Nouvelle Entrée',
     whatOnMind: 'À quoi pensez-vous ?',
-    noUrgentToday: 'Pas de tâches urgentes aujourd'hui.',
+    noUrgentToday: "Pas de tâches urgentes aujourd'hui.",
     next7Days: '7 Prochains Jours',
     noUrgentNext: 'Aucune urgence en vue.',
-    noFloatingTasks: 'Vous n'avez pas de tâches flottantes.',
+    noFloatingTasks: "Vous n'avez pas de tâches flottantes.",
   }
 };

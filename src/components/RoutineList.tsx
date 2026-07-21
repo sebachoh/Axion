@@ -188,7 +188,7 @@ export default function RoutineList({ initialTasks, type, dateStr }: Props) {
       <form onSubmit={handleAdd} style={{ display: 'flex', gap: '10px', marginTop: '2rem' }}>
         <input
           type="text"
-          placeholder=t('lifestyle.routines.addHabit')
+          placeholder={t('lifestyle.routines.addHabit')}
           value={newTaskName}
           onChange={e => setNewTaskName(e.target.value)}
           style={{

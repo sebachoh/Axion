@@ -316,8 +316,8 @@ export default function ViajesDashboard({ initialPins }: Props) {
               <h1 className="page-title">{t('lifestyle.viajes.pageTitle')}</h1>
               <p className="page-subtitle">
                 {activeTab === 'francia' 
-                  ? '{t('lifestyle.viajes.pageSubtitleFr')}' 
-                  : '{t('lifestyle.viajes.pageSubtitleEu')}'}
+                  ? t('lifestyle.viajes.pageSubtitleFr') 
+                  : t('lifestyle.viajes.pageSubtitleEu')}
               </p>
             </div>
           </div>
@@ -521,7 +521,7 @@ export default function ViajesDashboard({ initialPins }: Props) {
                     <input 
                       type="text" 
                       required 
-                      placeholder=t('lifestyle.viajes.cityPlaceholder') 
+                      placeholder={t('lifestyle.viajes.cityPlaceholder')} 
                       value={formCity}
                       onChange={(e) => setFormCity(e.target.value)}
                       className="form-input"
@@ -583,7 +583,7 @@ export default function ViajesDashboard({ initialPins }: Props) {
                   <div className="form-group">
                     <label>{t('lifestyle.viajes.notes')}</label>
                     <textarea 
-                      placeholder=t('lifestyle.viajes.notesPlaceholder') 
+                      placeholder={t('lifestyle.viajes.notesPlaceholder')} 
                       value={formNotes}
                       onChange={(e) => setFormNotes(e.target.value)}
                       className="form-textarea"

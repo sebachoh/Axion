@@ -79,7 +79,7 @@ export default function FinanceDashboard({ transactions, goals, budgets = [] }: 
     if (isNaN(amount) || amount < 0) return;
     await saveBudget(category, amount, selectedMonth);
     // Visual indicator of saved
-    alert(`${t('finanzas.budgetLabel').replace(': €', '')} "${category}" ${t('common.save').toLowerCase()}: €${amount}`);
+    alert(`$${t('finanzas.budgetLabel').replace(': €', '')} "${category}" ${t('common.save').toLowerCase()}: €${amount}`);
   };
 
   return (
@@ -156,8 +156,8 @@ export default function FinanceDashboard({ transactions, goals, budgets = [] }: 
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
                     <label style={{ fontSize: '0.7rem', opacity: 0.6 }}>{t('finanzas.type')}</label>
                     <select name="type" style={{ padding: '10px', borderRadius: '8px', background: 'rgba(255,255,255,0.05)', color: '#fff', border: '1px solid var(--glass-border)' }}>
-                      <option value=\"expense\" style={{ color: '#000' }}>{t('finanzas.expense')}</option>
-                      <option value=\"income\" style={{ color: '#000' }}>{t('finanzas.income')}</option>
+                      <option value="expense" style={{ color: '#000' }}>{t('finanzas.expense')}</option>
+                      <option value="income" style={{ color: '#000' }}>{t('finanzas.income')}</option>
                     </select>
                   </div>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
@@ -191,32 +191,22 @@ export default function FinanceDashboard({ transactions, goals, budgets = [] }: 
                         {t('finanzas.emptyHistoryDesc')}
                       </p>
                     </div>
-                  ) : transactions.map(t => (
-                    <div key={t.id} style={{ 
-                      display: 'flex', alignItems: 'center', gap: '1rem', padding: '1rem', 
-                      background: 'rgba(255,255,255,0.02)', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.05)'
-                    }}>
-                      <div style={{ 
-                        width: '40px', height: '40px', borderRadius: '10px', 
-                        background: t.type === 'income' ? 'rgba(29,209,161,0.1)' : 'rgba(255,107,107,0.1)',
-                        display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.2rem'
-                      }}>
-                        {t.type === 'income' ? '💰' : '💸'}
+                  ) : transactions.map(tx => (
+                    <div key={tx.id} style={{ display: 'flex', alignItems: 'center', gap: '1rem', padding: '1rem', background: 'rgba(255,255,255,0.02)', borderRadius: '12px', border: '1px solid var(--glass-border)' }}>
+                      <div style={{ width: '40px', height: '40px', borderRadius: '50%', background: tx.type === 'income' ? 'rgba(29, 209, 161, 0.1)' : 'rgba(255, 107, 107, 0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: tx.type === 'income' ? '#1dd1a1' : '#ff6b6b' }}>
+                        {tx.type === 'income' ? '💰' : '💸'}
                       </div>
                       <div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
-                        <span style={{ fontWeight: 700, fontSize: '0.95rem' }}>{t.category}</span>
-                        <span style={{ fontSize: '0.8rem', opacity: 0.5 }}>{t.description || t('finanzas.noDescription')} · {t.date}</span>
+                        <span style={{ fontWeight: 700, fontSize: '0.95rem' }}>{tx.category}</span>
+                        <span style={{ fontSize: '0.8rem', opacity: 0.5 }}>{tx.description || t('finanzas.noDescription')} · {tx.date}</span>
                       </div>
                       <span style={{ 
                         fontWeight: 800, fontSize: '1.1rem',
-                        color: t.type === 'income' ? '#1dd1a1' : '#ff6b6b'
+                        color: tx.type === 'income' ? '#1dd1a1' : '#ff6b6b'
                       }}>
-                        {t.type === 'income' ? '+' : '-'} €{t.amount.toLocaleString()}
+                        {tx.type === 'income' ? '+' : '-'}€{tx.amount.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                       </span>
-                      <button 
-                        onClick={() => deleteTransaction(t.id)}
-                        style={{ background: 'transparent', border: 'none', color: 'var(--color-text-muted)', cursor: 'pointer', opacity: 0.3, padding: '4px' }}
-                      >✕</button>
+                      <button onClick={() => deleteTransaction(tx.id)} style={{ background: 'transparent', border: 'none', color: '#fff', opacity: 0.2, cursor: 'pointer', padding: '5px' }}>✕</button>
                     </div>
                   ))}
                 </div>
@@ -286,13 +276,13 @@ export default function FinanceDashboard({ transactions, goals, budgets = [] }: 
                   if (budgetVal > 0) {
                     if (actualExpense > budgetVal) {
                       statusColor = '#ff6b6b'; // bright red
-                      statusText = `${t('finanzas.exceededBy')}${Math.abs(leftAmount).toLocaleString()}! 🚨`;
+                      statusText = `$${t('finanzas.exceededBy')}${Math.abs(leftAmount).toLocaleString()}! 🚨`;
                     } else if (pct > 85) {
                       statusColor = '#feca57'; // orange warning
-                      statusText = `${t('finanzas.closeLimit')}${leftAmount.toLocaleString()}`;
+                      statusText = `$${t('finanzas.closeLimit')}${leftAmount.toLocaleString()}`;
                     } else {
                       statusColor = '#1dd1a1'; // safe green
-                      statusText = `${t('finanzas.youHaveLeft')}${leftAmount.toLocaleString()}`;
+                      statusText = `$${t('finanzas.youHaveLeft')}${leftAmount.toLocaleString()}`;
                     }
                   } else if (actualExpense > 0) {
                     statusColor = '#ff6b6b'; // Warn if spending without budget limit
@@ -337,7 +327,7 @@ export default function FinanceDashboard({ transactions, goals, budgets = [] }: 
                       {/* Info & Progress bar */}
                       <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
                         <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8rem' }}>
-                          <span style={{ opacity: 0.6 }}>{t('finanzas.spentLabel')}{actualExpense.toLocaleString()} {budgetVal > 0 ? `${t('finanzas.ofLabel')}${budgetVal.toLocaleString()}` : ''}</span>
+                          <span style={{ opacity: 0.6 }}>{t('finanzas.spentLabel')}{actualExpense.toLocaleString()} {budgetVal > 0 ? `$${t('finanzas.ofLabel')}${budgetVal.toLocaleString()}` : ''}</span>
                           {budgetVal > 0 && <span style={{ fontWeight: 700, color: statusColor }}>{pct}%</span>}
                         </div>
                         
@@ -399,7 +389,7 @@ export default function FinanceDashboard({ transactions, goals, budgets = [] }: 
                     </div>
                     <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem', opacity: 0.6 }}>
                       <span>€{goal.current_amount.toLocaleString()}</span>
-                      <span>{pct}% - {t('finanzas.goal')}{goal.target_amount.toLocaleString()}</span>
+                      <span>{pct}% - {t('finanzas.goal')} {goal.target_amount.toLocaleString()}</span>
                     </div>
                     {/* Botones de aporte rápido */}
                     <div style={{ display: 'flex', gap: '5px', marginTop: '2px' }}>

@@ -158,14 +158,14 @@ export default function FinanceAnalytics({ transactions, budgets }: Props) {
         <div className="glass-panel" style={{ padding: '1.5rem', borderLeft: '4px solid #a855f7' }}>
           <span style={{ fontSize: '0.75rem', fontWeight: 700, opacity: 0.5, textTransform: 'uppercase' }}>{t('finanzas.totalBudget')}</span>
           <h3 style={{ fontSize: '2rem', fontWeight: 900, margin: '5px 0' }}>€{totalBudget.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</h3>
-          <p style={{ fontSize: '0.75rem', opacity: 0.6 }}>{totalBudget > 0 ? `${((totalSpent / totalBudget) * 100).toFixed(0)}% {t('finanzas.consumedPct')}` : '{t('finanzas.noBudgetAssigned')}'}</p>
+          <p style={{ fontSize: '0.75rem', opacity: 0.6 }}>{totalBudget > 0 ? `${((totalSpent / totalBudget) * 100).toFixed(0)}% ${t('finanzas.consumedPct')}` : t('finanzas.noBudgetAssigned')}</p>
         </div>
         <div className="glass-panel" style={{ padding: '1.5rem', borderLeft: totalBudget - totalSpent >= 0 ? '4px solid #10b981' : '4px solid #ef4444' }}>
           <span style={{ fontSize: '0.75rem', fontWeight: 700, opacity: 0.5, textTransform: 'uppercase' }}>{t('finanzas.savingMargin')}</span>
           <h3 style={{ fontSize: '2rem', fontWeight: 900, margin: '5px 0', color: totalBudget - totalSpent >= 0 ? '#10b981' : '#ff6b6b' }}>
             €{(totalBudget - totalSpent).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
           </h3>
-          <p style={{ fontSize: '0.75rem', opacity: 0.6 }}>{totalBudget - totalSpent >= 0 ? '{t('finanzas.belowBudget')}' : '{t('finanzas.exceededBudget')}'}</p>
+          <p style={{ fontSize: '0.75rem', opacity: 0.6 }}>{totalBudget - totalSpent >= 0 ? t('finanzas.belowBudget') : t('finanzas.exceededBudget')}</p>
         </div>
       </div>
 
@@ -219,10 +219,10 @@ export default function FinanceAnalytics({ transactions, budgets }: Props) {
                   </div>
 
                   <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem', opacity: 0.55 }}>
-                    <span>{item.budget > 0 ? `${item.pct.toFixed(0)}% {t('finanzas.ofLimit')}` : '{t('finanzas.noLimitSet')}'}</span>
+                    <span>{item.budget > 0 ? `${item.pct.toFixed(0)}% ${t('finanzas.ofLimit')}` : t('finanzas.noLimitSet')}</span>
                     {item.budget > 0 && (
                       <span style={{ fontWeight: 700, color: item.spent > item.budget ? '#ff6b6b' : '#10b981' }}>
-                        {item.spent > item.budget ? `{t('finanzas.exceededByTxt')}${(item.spent - item.budget).toLocaleString()}` : `{t('finanzas.leftTxt')}${(item.budget - item.spent).toLocaleString()}`}
+                        {item.spent > item.budget ? `{t('finanzas.exceededByTxt')}${(item.spent - item.budget).toLocaleString()}` : `${t('finanzas.leftTxt')}${(item.budget - item.spent).toLocaleString()}`}
                       </span>
                     )}
                   </div>

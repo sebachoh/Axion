@@ -104,7 +104,7 @@ export default function HabitsAnalytics({ data }: Props) {
             <span style={{ fontSize: '2rem', fontWeight: 700 }}>{Math.round(periodPercentage)}<span style={{ fontSize: '1rem' }}>%</span></span>
           </div>
           <span style={{ fontSize: '0.85rem', color: 'var(--color-text-muted)', marginTop: '1rem', textAlign: 'center' }}>
-            {data.totalTasks === 0 ? "{t('lifestyle.habits.noHabits')}" : "{t('lifestyle.habits.averageActive')}"}
+            {data.totalTasks === 0 ? t('lifestyle.habits.noHabits') : t('lifestyle.habits.averageActive')}
           </span>
         </div>
 

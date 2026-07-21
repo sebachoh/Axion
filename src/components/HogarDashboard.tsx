@@ -85,16 +85,16 @@ export default function HogarDashboard({ initialChores, initialShoppingList, ini
                 type="text" 
                 name="name" 
                 required 
-                placeholder=t('lifestyle.hogar.choresPlaceholder') 
+                placeholder={t('lifestyle.hogar.choresPlaceholder')} 
                 style={{ padding: '10px 14px', borderRadius: '10px', border: '1px solid var(--glass-border)', background: 'rgba(255,255,255,0.05)', color: 'var(--color-text)', outline: 'none', fontSize: '0.9rem' }} 
               />
               <input 
                 type="number" 
                 name="frequency_days" 
                 min="1" 
-                placeholder=t('lifestyle.hogar.choresFreq') 
+                placeholder={t('lifestyle.hogar.choresFreq')} 
                 style={{ padding: '10px', borderRadius: '10px', border: '1px solid var(--glass-border)', background: 'rgba(255,255,255,0.05)', color: 'var(--color-text)', outline: 'none', fontSize: '0.9rem' }} 
-                title=t('lifestyle.hogar.choresFreqTitle')
+                title={t('lifestyle.hogar.choresFreqTitle')}
               />
               <button type="submit" className="glass-button" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '10px 16px', background: 'var(--color-text)', color: 'var(--color-bg)' }}>
                 <Plus size={18} />
@@ -218,7 +218,7 @@ export default function HogarDashboard({ initialChores, initialShoppingList, ini
                 type="text" 
                 name="item_name" 
                 required 
-                placeholder=t('lifestyle.hogar.shoppingPlaceholder') 
+                placeholder={t('lifestyle.hogar.shoppingPlaceholder')} 
                 style={{ flex: 1, padding: '10px 14px', borderRadius: '10px', border: '1px solid var(--glass-border)', background: 'rgba(255,255,255,0.05)', color: 'var(--color-text)', outline: 'none', fontSize: '0.9rem' }} 
               />
               <button type="submit" className="glass-button" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '10px 16px', background: 'var(--color-text)', color: 'var(--color-bg)' }}>
@@ -282,7 +282,7 @@ export default function HogarDashboard({ initialChores, initialShoppingList, ini
                 type="text" 
                 name="month_year" 
                 required 
-                placeholder=t('lifestyle.hogar.rentMonthYear') 
+                placeholder={t('lifestyle.hogar.rentMonthYear')} 
                 style={{ padding: '10px', borderRadius: '10px', border: '1px solid var(--glass-border)', background: 'rgba(255,255,255,0.05)', color: 'var(--color-text)', outline: 'none', fontSize: '0.9rem' }} 
               />
               <input 
@@ -291,7 +291,7 @@ export default function HogarDashboard({ initialChores, initialShoppingList, ini
                 required 
                 min="0.01" 
                 step="0.01"
-                placeholder=t('lifestyle.hogar.rentAmount') 
+                placeholder={t('lifestyle.hogar.rentAmount')} 
                 style={{ padding: '10px', borderRadius: '10px', border: '1px solid var(--glass-border)', background: 'rgba(255,255,255,0.05)', color: 'var(--color-text)', outline: 'none', fontSize: '0.9rem' }} 
               />
               <button type="submit" className="glass-button" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '10px 16px', background: 'var(--color-text)', color: 'var(--color-bg)' }}>
