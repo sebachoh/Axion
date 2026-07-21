@@ -4,6 +4,7 @@ import React, { useState, useTransition } from 'react';
 import { addVisionBoard, deleteVisionBoard } from '@/app/(dashboard)/boveda/vision/actions';
 import { Plus, Trash2, Filter, Clock, Layout, ChevronRight } from 'lucide-react';
 import { useRouter } from 'next/navigation';
+import { useLanguage } from '@/i18n/LanguageContext';
 
 interface Vision {
   id: string;
@@ -18,8 +19,6 @@ interface VisionBoardUIProps {
   initialVisions: Vision[];
 }
 
-const AREAS = ['Salud', 'Profesional', 'Familia', 'Educación', 'Carrera', 'Finanzas', 'Personal'];
-const TIMEFRAMES = ['2026', '5 años', '10 años', 'Vida'];
 
 export default function VisionBoardUI({ initialVisions }: VisionBoardUIProps) {
   const [visions, setVisions] = useState(initialVisions);
@@ -27,9 +26,27 @@ export default function VisionBoardUI({ initialVisions }: VisionBoardUIProps) {
   const [showAddForm, setShowAddForm] = useState(false);
   const [isPending, startTransition] = useTransition();
   const router = useRouter();
+  const { t } = useLanguage();
+
+  const AREAS = [
+    t('boveda.areas.health'),
+    t('boveda.areas.professional'),
+    t('boveda.areas.family'),
+    t('boveda.areas.education'),
+    t('boveda.areas.career'),
+    t('boveda.areas.finances'),
+    t('boveda.areas.personal')
+  ];
+
+  const TIMEFRAMES = [
+    t('boveda.timeframes.y2026'),
+    t('boveda.timeframes.y5'),
+    t('boveda.timeframes.y10'),
+    t('boveda.timeframes.life')
+  ];
 
   const handleDelete = async (id: string) => {
-    if (confirm('¿Eliminar esta visión?')) {
+    if (confirm(t('boveda.confirmDeleteVision'))) {
       startTransition(async () => {
         await deleteVisionBoard(id);
         setVisions(prev => prev.filter(v => v.id !== id));
@@ -51,14 +68,14 @@ export default function VisionBoardUI({ initialVisions }: VisionBoardUIProps) {
             className={`icon-btn ${groupBy === 'timeframe' ? 'is-active' : ''}`}
             style={{ borderRadius: '8px', padding: '8px 16px', fontSize: '0.85rem', display: 'flex', alignItems: 'center', gap: '8px' }}
           >
-            <Clock size={16} /> Tiempo
+            <Clock size={16} /> {t('boveda.timeLabel')}
           </button>
           <button 
             onClick={() => setGroupBy('area')}
             className={`icon-btn ${groupBy === 'area' ? 'is-active' : ''}`}
             style={{ borderRadius: '8px', padding: '8px 16px', fontSize: '0.85rem', display: 'flex', alignItems: 'center', gap: '8px' }}
           >
-            <Layout size={16} /> Áreas
+            <Layout size={16} /> {t('boveda.areasLabel')}
           </button>
         </div>
 
@@ -67,7 +84,7 @@ export default function VisionBoardUI({ initialVisions }: VisionBoardUIProps) {
           className="glass-button"
           style={{ display: 'flex', alignItems: 'center', gap: '8px', background: 'var(--color-text)', color: 'var(--color-bg)' }}
         >
-          <Plus size={18} /> Nueva Visión
+          <Plus size={18} /> {t('boveda.newVision')}
         </button>
       </div>
 
@@ -87,18 +104,18 @@ export default function VisionBoardUI({ initialVisions }: VisionBoardUIProps) {
           className="glass-panel animate-fade-in" 
           style={{ padding: '2rem', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}
         >
-          <input type="text" name="title" placeholder="Título de la visión..." required style={{ gridColumn: 'span 2', background: 'rgba(255,255,255,0.05)', border: '1px solid var(--glass-border)', padding: '12px', borderRadius: '8px', color: '#fff' }} />
+          <input type="text" name="title" placeholder={t('boveda.visionTitlePlaceholder')} required style={{ gridColumn: 'span 2', background: 'rgba(255,255,255,0.05)', border: '1px solid var(--glass-border)', padding: '12px', borderRadius: '8px', color: '#fff' }} />
           <select name="area" required style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid var(--glass-border)', padding: '12px', borderRadius: '8px', color: '#fff' }}>
             {AREAS.map(a => <option key={a} value={a}>{a}</option>)}
           </select>
           <select name="timeframe" required style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid var(--glass-border)', padding: '12px', borderRadius: '8px', color: '#fff' }}>
             {TIMEFRAMES.map(t => <option key={t} value={t}>{t}</option>)}
           </select>
-          <input type="url" name="image_url" placeholder="URL de imagen (Opcional)..." style={{ gridColumn: 'span 2', background: 'rgba(255,255,255,0.05)', border: '1px solid var(--glass-border)', padding: '12px', borderRadius: '8px', color: '#fff' }} />
-          <textarea name="content" placeholder="Escribe tu visión aquí..." style={{ gridColumn: 'span 2', background: 'rgba(255,255,255,0.05)', border: '1px solid var(--glass-border)', padding: '12px', borderRadius: '8px', color: '#fff', minHeight: '100px' }} />
+          <input type="url" name="image_url" placeholder={t('boveda.visionImageUrlPlaceholder')} style={{ gridColumn: 'span 2', background: 'rgba(255,255,255,0.05)', border: '1px solid var(--glass-border)', padding: '12px', borderRadius: '8px', color: '#fff' }} />
+          <textarea name="content" placeholder={t('boveda.visionContentPlaceholder')} style={{ gridColumn: 'span 2', background: 'rgba(255,255,255,0.05)', border: '1px solid var(--glass-border)', padding: '12px', borderRadius: '8px', color: '#fff', minHeight: '100px' }} />
           <div style={{ gridColumn: 'span 2', display: 'flex', gap: '1rem', justifyContent: 'flex-end' }}>
-             <button type="button" onClick={() => setShowAddForm(false)} className="glass-button">Cancelar</button>
-             <button type="submit" className="glass-button" style={{ background: '#fff', color: '#000' }}>Guardar Visión</button>
+             <button type="button" onClick={() => setShowAddForm(false)} className="glass-button">{t('boveda.cancel')}</button>
+             <button type="submit" className="glass-button" style={{ background: '#fff', color: '#000' }}>{t('boveda.saveVision')}</button>
           </div>
         </form>
       )}
@@ -139,7 +156,7 @@ export default function VisionBoardUI({ initialVisions }: VisionBoardUIProps) {
                 ))}
                 {groupVisions.length === 0 && (
                    <div style={{ gridColumn: '1/-1', opacity: 0.3, fontStyle: 'italic', padding: '2rem', textAlign: 'center', border: '1px dashed var(--glass-border)', borderRadius: 'var(--radius-md)' }}>
-                      No hay visiones para este grupo. Añade una para empezar a construir tu futuro.
+                      {t('boveda.emptyGroup')}
                    </div>
                 )}
               </div>

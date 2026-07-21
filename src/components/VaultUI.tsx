@@ -4,6 +4,7 @@ import React, { useState, useMemo, useTransition } from 'react';
 import { addVaultResource, deleteVaultResource } from '@/app/(dashboard)/boveda/recursos/actions';
 import { Plus, Trash2, Search, Link as LinkIcon, Image as ImageIcon, Lightbulb, FileText, X } from 'lucide-react';
 import { useRouter } from 'next/navigation';
+import { useLanguage } from '@/i18n/LanguageContext';
 
 interface Resource {
   id: string;
@@ -19,13 +20,7 @@ interface VaultUIProps {
   initialResources: Resource[];
 }
 
-const TYPES = [
-  { id: 'all', label: 'Todos', icon: null },
-  { id: 'text', label: 'Notas', icon: <FileText size={16} /> },
-  { id: 'image', label: 'Imágenes', icon: <ImageIcon size={16} /> },
-  { id: 'link', label: 'Enlaces', icon: <LinkIcon size={16} /> },
-  { id: 'idea', label: 'Ideas', icon: <Lightbulb size={16} /> },
-];
+
 
 export default function VaultUI({ initialResources }: VaultUIProps) {
   const [resources, setResources] = useState(initialResources);
@@ -35,6 +30,15 @@ export default function VaultUI({ initialResources }: VaultUIProps) {
   const [newType, setNewType] = useState('text');
   const [isPending, startTransition] = useTransition();
   const router = useRouter();
+  const { t } = useLanguage();
+
+  const TYPES = [
+    { id: 'all', label: t('boveda.types.all'), icon: null },
+    { id: 'text', label: t('boveda.types.text'), icon: <FileText size={16} /> },
+    { id: 'image', label: t('boveda.types.image'), icon: <ImageIcon size={16} /> },
+    { id: 'link', label: t('boveda.types.link'), icon: <LinkIcon size={16} /> },
+    { id: 'idea', label: t('boveda.types.idea'), icon: <Lightbulb size={16} /> },
+  ];
 
   const filtered = useMemo(() => {
     return resources.filter(r => {
@@ -46,7 +50,7 @@ export default function VaultUI({ initialResources }: VaultUIProps) {
   }, [resources, search, filterType]);
 
   const handleDelete = async (id: string) => {
-    if (confirm('¿Eliminar este recurso?')) {
+    if (confirm(t('boveda.confirmDelete'))) {
       startTransition(async () => {
         await deleteVaultResource(id);
         setResources(prev => prev.filter(r => r.id !== id));
@@ -64,7 +68,7 @@ export default function VaultUI({ initialResources }: VaultUIProps) {
           <Search style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', opacity: 0.3 }} size={18} />
           <input 
             type="text" 
-            placeholder="Buscar por título o tags..." 
+            placeholder={t('boveda.searchPlaceholder')} 
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="glass-panel"
@@ -90,7 +94,7 @@ export default function VaultUI({ initialResources }: VaultUIProps) {
           className="glass-button"
           style={{ background: '#fff', color: '#000', borderRadius: '12px', padding: '12px 20px', display: 'flex', alignItems: 'center', gap: '8px' }}
         >
-          <Plus size={18} /> Agregar Recurso
+          <Plus size={18} /> {t('boveda.addResource')}
         </button>
       </div>
 
@@ -98,7 +102,7 @@ export default function VaultUI({ initialResources }: VaultUIProps) {
       {showAddForm && (
         <div className="glass-panel animate-fade-in" style={{ padding: '2rem', border: '1px solid var(--glass-border)', boxShadow: '0 20px 40px rgba(0,0,0,0.4)' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '1.5rem' }}>
-            <h3 style={{ fontSize: '1.2rem', fontWeight: 800 }}>Nuevo Recurso</h3>
+            <h3 style={{ fontSize: '1.2rem', fontWeight: 800 }}>{t('boveda.newResource')}</h3>
             <button onClick={() => setShowAddForm(false)} style={{ background: 'transparent', border: 'none', color: '#fff', cursor: 'pointer' }}><X size={20} /></button>
           </div>
 
@@ -113,23 +117,23 @@ export default function VaultUI({ initialResources }: VaultUIProps) {
             
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
               <select name="type" value={newType} onChange={(e) => setNewType(e.target.value)} style={{ padding: '12px', borderRadius: '8px', background: 'rgba(255,255,255,0.05)', color: '#fff', border: '1px solid var(--glass-border)' }}>
-                <option value="text">Bloque de Texto</option>
-                <option value="image">Imagen / Foto</option>
-                <option value="link">Enlace / Web</option>
-                <option value="idea">Idea / Inspiración</option>
+                <option value="text">{t('boveda.typeSelect.text')}</option>
+                <option value="image">{t('boveda.typeSelect.image')}</option>
+                <option value="link">{t('boveda.typeSelect.link')}</option>
+                <option value="idea">{t('boveda.typeSelect.idea')}</option>
               </select>
-              <input type="text" name="tags" placeholder="Tags (separados por coma)..." style={{ padding: '12px', borderRadius: '8px', background: 'rgba(255,255,255,0.05)', color: '#fff', border: '1px solid var(--glass-border)' }} />
+              <input type="text" name="tags" placeholder={t('boveda.tagsPlaceholder')} style={{ padding: '12px', borderRadius: '8px', background: 'rgba(255,255,255,0.05)', color: '#fff', border: '1px solid var(--glass-border)' }} />
             </div>
 
-            <input type="text" name="title" placeholder="Título del recurso..." required style={{ padding: '12px', borderRadius: '8px', background: 'rgba(255,255,255,0.05)', color: '#fff', border: '1px solid var(--glass-border)' }} />
+            <input type="text" name="title" placeholder={t('boveda.titlePlaceholder')} required style={{ padding: '12px', borderRadius: '8px', background: 'rgba(255,255,255,0.05)', color: '#fff', border: '1px solid var(--glass-border)' }} />
             
             {(newType === 'image' || newType === 'link') && (
-              <input type="url" name="media_url" placeholder={newType === 'image' ? "URL de la imagen..." : "URL del sitio web..."} required style={{ padding: '12px', borderRadius: '8px', background: 'rgba(255,255,255,0.05)', color: '#fff', border: '1px solid var(--glass-border)' }} />
+              <input type="url" name="media_url" placeholder={newType === 'image' ? t('boveda.imageUrlPlaceholder') : t('boveda.linkUrlPlaceholder')} required style={{ padding: '12px', borderRadius: '8px', background: 'rgba(255,255,255,0.05)', color: '#fff', border: '1px solid var(--glass-border)' }} />
             )}
 
-            <textarea name="content" placeholder="Contenido o descripción..." style={{ padding: '12px', borderRadius: '8px', background: 'rgba(255,255,255,0.05)', color: '#fff', border: '1px solid var(--glass-border)', minHeight: '120px' }} />
+            <textarea name="content" placeholder={t('boveda.contentPlaceholder')} style={{ padding: '12px', borderRadius: '8px', background: 'rgba(255,255,255,0.05)', color: '#fff', border: '1px solid var(--glass-border)', minHeight: '120px' }} />
             
-            <button type="submit" className="glass-button" style={{ background: '#fff', color: '#000', padding: '14px', fontWeight: 700 }}>Guardar en la Bóveda</button>
+            <button type="submit" className="glass-button" style={{ background: '#fff', color: '#000', padding: '14px', fontWeight: 700 }}>{t('boveda.saveToVault')}</button>
           </form>
         </div>
       )}
@@ -158,7 +162,7 @@ export default function VaultUI({ initialResources }: VaultUIProps) {
 
               {res.type === 'link' && res.media_url && (
                 <a href={res.media_url} target="_blank" rel="noopener noreferrer" style={{ fontSize: '0.8rem', color: '#3498db', textDecoration: 'none', display: 'flex', alignItems: 'center', gap: '4px' }}>
-                  <LinkIcon size={12} /> Visitar sitio
+                  <LinkIcon size={12} /> {t('boveda.visitSite')}
                 </a>
               )}
 
@@ -175,7 +179,7 @@ export default function VaultUI({ initialResources }: VaultUIProps) {
 
       {filtered.length === 0 && (
         <div style={{ padding: '4rem', textAlign: 'center', opacity: 0.3 }}>
-          <p>No se encontraron recursos. Agrega ideas, enlaces o fotos a tu bóveda.</p>
+          <p>{t('boveda.emptyVault')}</p>
         </div>
       )}
     </div>

@@ -1,13 +1,16 @@
 import Link from 'next/link';
+import { getDictionary } from '@/i18n/server';
 
-export default function BovedaPage() {
+export default async function BovedaPage() {
+  const { t } = await getDictionary();
+
   const cards = [
     {
       href: '/boveda/vision',
       icon: '✨',
       emoji: '🎯',
-      title: 'Vision Board',
-      desc: 'Visualiza tus metas a 2026, 5 y 10 años.',
+      title: t('boveda.visionTitle'),
+      desc: t('boveda.visionDesc'),
       accent: '#a78bfa',
       bg: 'radial-gradient(ellipse at top left, rgba(167,139,250,0.15) 0%, transparent 60%)',
     },
@@ -15,8 +18,8 @@ export default function BovedaPage() {
       href: '/boveda/recursos',
       icon: '📦',
       emoji: '🔐',
-      title: 'Recursos (Vault)',
-      desc: 'Tu repositorio personal de ideas, medios y enlaces.',
+      title: t('boveda.vaultTitle'),
+      desc: t('boveda.vaultDesc'),
       accent: '#38bdf8',
       bg: 'radial-gradient(ellipse at top left, rgba(56,189,248,0.15) 0%, transparent 60%)',
     },
@@ -25,8 +28,8 @@ export default function BovedaPage() {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '2rem' }}>
       <header>
-        <h1 className="page-title" style={{ fontSize: '2.5rem' }}>Bóveda Estratégica</h1>
-        <p className="page-subtitle">Gestión de visión, recursos y activos de vida.</p>
+        <h1 className="page-title" style={{ fontSize: '2.5rem' }}>{t('boveda.title')}</h1>
+        <p className="page-subtitle">{t('boveda.subtitle')}</p>
       </header>
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '1.5rem' }}>
@@ -85,7 +88,7 @@ export default function BovedaPage() {
                 display: 'flex', alignItems: 'center', gap: '6px', marginTop: '1.5rem',
                 fontSize: '0.8rem', fontWeight: 600, color: card.accent
               }}>
-                <span>Explorar</span>
+                <span>{t('boveda.explore')}</span>
                 <span>→</span>
               </div>
             </div>
