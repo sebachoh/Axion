@@ -1,5 +1,7 @@
 'use client';
 
+import { useLanguage } from '@/i18n/LanguageContext';
+
 import React, { useState } from 'react';
 import { addJournalEntry, deleteJournalEntry } from '@/app/(dashboard)/journal/actions';
 
@@ -24,6 +26,8 @@ const MOODS = [
 ];
 
 export default function JournalFeed({ entries }: Props) {
+  const { t } = useLanguage();
+
   const [selectedMood, setSelectedMood] = useState('3');
   const [expandedId, setExpandedId] = useState<string | null>(null);
 

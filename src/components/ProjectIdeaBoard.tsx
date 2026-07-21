@@ -1,5 +1,7 @@
 'use client';
 
+import { useLanguage } from '@/i18n/LanguageContext';
+
 import React, { useRef } from 'react';
 import { addProjectIdea, deleteProjectIdea } from '@/app/(dashboard)/workspace/proyectos/actions';
 
@@ -14,6 +16,8 @@ interface Props {
 }
 
 export default function ProjectIdeaBoard({ initialIdeas }: Props) {
+  const { t } = useLanguage();
+
   const formRef = useRef<HTMLFormElement>(null);
 
   const pastelColors = ['#fbcfe8', '#bfdbfe', '#bbf7d0', '#e9d5ff', '#fef68a', '#ffccca'];

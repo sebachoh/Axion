@@ -1,5 +1,7 @@
 'use client';
 
+import { useLanguage } from '@/i18n/LanguageContext';
+
 import React, { useState } from 'react';
 import { addJournalEntry, deleteJournalEntry } from '@/app/(dashboard)/workspace/journal/actions';
 
@@ -16,6 +18,8 @@ interface Props {
 }
 
 export default function JournalBoard({ initialEntries }: Props) {
+  const { t } = useLanguage();
+
   const [expandedId, setExpandedId] = useState<string | null>(null);
 
   // Agrupar entradas por fecha (YYYY-MM-DD)

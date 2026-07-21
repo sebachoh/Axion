@@ -1,5 +1,7 @@
 'use client';
 
+import { useLanguage } from '@/i18n/LanguageContext';
+
 import React, { useState, useRef, useEffect } from 'react';
 import { Task } from '@/core/domain/Task';
 import { addTask, updateTaskStatus, deleteTask, reorderTasks, updateTask } from '@/app/(dashboard)/workspace/tareas/actions';
@@ -11,6 +13,8 @@ interface Props {
 }
 
 export default function TareasDashboard({ initialTasks }: Props) {
+  const { t } = useLanguage();
+
   const [filterPriority, setFilterPriority] = useState<string>('all');
   const [showQuickAdd, setShowQuickAdd] = useState(false);
   const [editingTaskId, setEditingTaskId] = useState<string | null>(null);
@@ -125,12 +129,12 @@ export default function TareasDashboard({ initialTasks }: Props) {
               padding: '4px 10px', borderRadius: '6px', border: 'none',
               background: 'rgba(255,255,255,0.1)', color: 'var(--color-text)', fontWeight: 600,
               cursor: 'pointer', fontSize: '0.8rem'
-            }}>Cancelar</button>
+            }}>{t('workspace.cancel')}</button>
             <button type="submit" style={{
               padding: '4px 10px', borderRadius: '6px', border: 'none',
               background: 'var(--color-text)', color: 'var(--color-bg)', fontWeight: 700,
               cursor: 'pointer', fontSize: '0.8rem'
-            }}>Guardar</button>
+            }}>{t('workspace.save')}</button>
           </div>
         </motion.form>
       );
@@ -207,7 +211,7 @@ export default function TareasDashboard({ initialTasks }: Props) {
           }}
             onMouseOver={e => (e.currentTarget.style.opacity = '1')}
             onMouseOut={e => (e.currentTarget.style.opacity = '0.5')}
-            title="Editar tarea"
+            title=t('workspace.editTask')
           >
             <Pencil size={14} />
           </button>
@@ -219,7 +223,7 @@ export default function TareasDashboard({ initialTasks }: Props) {
             }}
               onMouseOver={e => (e.currentTarget.style.opacity = '1')}
               onMouseOut={e => (e.currentTarget.style.opacity = '0.5')}
-              title="Eliminar tarea"
+              title=t('workspace.deleteTask')
             >✕</button>
           </form>
         </div>
@@ -264,9 +268,9 @@ export default function TareasDashboard({ initialTasks }: Props) {
       {/* ── Top Bar: Filtros + Botón Crear ── */}
       <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '0.75rem', justifyContent: 'space-between' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', background: 'var(--glass-bg)', padding: '6px 10px', borderRadius: '10px', border: '1px solid var(--glass-border)' }}>
-          <span style={{ fontWeight: 700, fontSize: '0.7rem', opacity: 0.5, marginRight: '4px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Prioridad:</span>
+          <span style={{ fontWeight: 700, fontSize: '0.7rem', opacity: 0.5, marginRight: '4px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>{t('workspace.priority')}</span>
           {(['all', 'high', 'medium', 'low'] as const).map(p => {
-            const labels: Record<string, string> = { all: 'Todas', high: 'Alta', medium: 'Media', low: 'Baja' };
+            const labels: Record<string, string> = { all: t('workspace.all'), high: t('workspace.high'), medium: t('workspace.medium'), low: t('workspace.low') };
             const colors: Record<string, string> = { all: '#fff', high: '#ff6b6b', medium: '#feca57', low: '#1dd1a1' };
             const isActive = filterPriority === p;
             return (
@@ -340,15 +344,15 @@ export default function TareasDashboard({ initialTasks }: Props) {
             padding: '10px 18px', borderRadius: '8px', border: 'none',
             background: 'var(--color-text)', color: 'var(--color-bg)', fontWeight: 700,
             cursor: 'pointer', fontSize: '0.85rem', whiteSpace: 'nowrap'
-          }}>Añadir →</button>
+          }}>{t('workspace.addArrow')}</button>
         </form>
       )}
 
       {/* ── Three Temporal Columns (main view) ── */}
       <div className="tareas-grid-three">
-        {renderColumn(tasksHoy, 'Para Hoy', '#ff6b6b', <Zap size={16} />, 'Sin tareas urgentes para hoy.')}
-        {renderColumn(tasksProximos7, 'Próximos 7 Días', '#feca57', <Calendar size={16} />, 'Sin urgencias a la vista.')}
-        {renderColumn(tasksSinFecha, 'Sin Fecha', '#1dd1a1', <Cloud size={16} />, 'No tienes tareas flotantes.', true)}
+        {renderColumn(tasksHoy, t('workspace.forToday'), '#ff6b6b', <Zap size={16} />, t('workspace.noUrgentToday'))}
+        {renderColumn(tasksProximos7, t('workspace.next7Days'), '#feca57', <Calendar size={16} />, t('workspace.noUrgentNext'))}
+        {renderColumn(tasksSinFecha, t('workspace.noDate'), '#1dd1a1', <Cloud size={16} />, t('workspace.noFloatingTasks'), true)}
       </div>
 
       {/* ── Completed (collapsible count) ── */}

@@ -1,5 +1,7 @@
 'use client';
 
+import { useLanguage } from '@/i18n/LanguageContext';
+
 import React, { useEffect, useRef, useState } from 'react';
 import { Sun, Sunrise, Cloud } from 'lucide-react';
 import { syncAppleCalendar } from '@/app/actions/appleSyncActions';
@@ -88,6 +90,8 @@ function getEndTime(startTime: string, durationMins: number): string {
 }
 
 export default function TimeBlockingDashboard({ initialBlocks, selectedDate, initialTasks, bankActivities }: Props) {
+  const { t } = useLanguage();
+
   const [activeDate, setActiveDate] = useState<string>(selectedDate);
 
   const getTomorrowDateStr = (dateStr: string) => {
@@ -313,7 +317,7 @@ export default function TimeBlockingDashboard({ initialBlocks, selectedDate, ini
           }}
         >
           <Sun size={15} strokeWidth={2.5} style={{ opacity: 0.9 }} />
-          <span>Hoy</span>
+          <span>{t('workspace.today')}</span>
           <span style={{ 
             fontSize: '0.7rem', opacity: activeDate === selectedDate ? 0.6 : 0.4,
             fontWeight: 500
@@ -347,7 +351,7 @@ export default function TimeBlockingDashboard({ initialBlocks, selectedDate, ini
           }}
         >
           <Sunrise size={15} strokeWidth={2.5} style={{ opacity: 0.9 }} />
-          <span>Mañana</span>
+          <span>{t('workspace.tomorrow')}</span>
           <span style={{ 
             fontSize: '0.7rem', opacity: activeDate === tomorrowDateStr ? 0.6 : 0.4,
             fontWeight: 500
@@ -391,7 +395,7 @@ export default function TimeBlockingDashboard({ initialBlocks, selectedDate, ini
         >
           <Cloud size={15} strokeWidth={2.5} style={{ opacity: 0.9 }} />
           <span>
-            {isSyncing ? 'Sincronizando...' : lastSyncTime ? `Sincronizado: ${lastSyncTime}` : 'Sincronizar iCloud'}
+            {isSyncing ? 'Sincronizando...' : lastSyncTime ? `Sincronizado: ${lastSyncTime}` : t('workspace.syncCloud')}
           </span>
         </button>
 
@@ -403,7 +407,7 @@ export default function TimeBlockingDashboard({ initialBlocks, selectedDate, ini
         }}>
           <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#1dd1a1', display: 'inline-block', boxShadow: '0 0 8px rgba(29,209,161,0.6)' }} />
           <span style={{ fontSize: '0.78rem', fontWeight: 600, opacity: 0.7 }}>
-            Viendo: <strong style={{ opacity: 1, color: '#fff' }}>{activeDate === selectedDate ? 'Hoy' : 'Mañana'}</strong>
+            Viendo: <strong style={{ opacity: 1, color: '#fff' }}>{activeDate === selectedDate ? t('workspace.today') : t('workspace.tomorrow')}</strong>
           </span>
         </div>
       </div>
@@ -415,7 +419,7 @@ export default function TimeBlockingDashboard({ initialBlocks, selectedDate, ini
         
         {/* Section: Añadir Bloque Rápido */}
         <div className="glass-panel" style={{ padding: '1.5rem' }}>
-          <h3 style={{ fontSize: '1rem', fontWeight: 700, marginBottom: '0.25rem' }}>Bloque Directo ⚡</h3>
+          <h3 style={{ fontSize: '1rem', fontWeight: 700, marginBottom: '0.25rem' }}>{t('workspace.directBlock')}</h3>
           <p style={{ fontSize: '0.75rem', color: 'var(--color-text-muted)', marginBottom: '1rem' }}>Agendar sin banco.</p>
           <form action={addTimeBlock} style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
             <input type="hidden" name="block_date" value={activeDate} />
@@ -433,14 +437,14 @@ export default function TimeBlockingDashboard({ initialBlocks, selectedDate, ini
                  <option value="#e9d5ff" style={{ background: '#1a1a1a', color: '#fff' }}>🟣 Creatividad</option>
                  <option value="#ff6b6b" style={{ background: '#1a1a1a', color: '#fff' }}>🔴 Urgencia</option>
                 </select>
-               <button type="submit" className="glass-button" style={{ padding: '10px', background: 'var(--color-text)', color: 'var(--color-bg)', fontWeight: 800, fontSize: '0.8rem' }}>Añadir</button>
+               <button type="submit" className="glass-button" style={{ padding: '10px', background: 'var(--color-text)', color: 'var(--color-bg)', fontWeight: 800, fontSize: '0.8rem' }}>{t('workspace.add')}</button>
             </div>
           </form>
         </div>
         
         {/* Section: Actividades Recurrentes (Bank) */}
         <div className="glass-panel" style={{ padding: '1.5rem' }}>
-          <h3 style={{ fontSize: '1rem', fontWeight: 700, marginBottom: '0.25rem' }}>Banco de Actividades 🏦</h3>
+          <h3 style={{ fontSize: '1rem', fontWeight: 700, marginBottom: '0.25rem' }}>{t('workspace.activityBank')}</h3>
           <p style={{ fontSize: '0.75rem', color: 'var(--color-text-muted)', marginBottom: '1rem' }}>Fijas o recurrentes.</p>
 
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.6rem', marginBottom: '1.5rem' }}>
@@ -535,7 +539,7 @@ export default function TimeBlockingDashboard({ initialBlocks, selectedDate, ini
                     <option value="#e9d5ff" style={{ background: '#1a1a1a', color: '#fff' }}>Purple</option>
                   </select>
                 </div>
-                <button type="submit" className="glass-button" style={{ padding: '10px', background: 'var(--color-text)', color: 'var(--color-bg)', fontWeight: 800, fontSize: '0.8rem' }}>Añadir</button>
+                <button type="submit" className="glass-button" style={{ padding: '10px', background: 'var(--color-text)', color: 'var(--color-bg)', fontWeight: 800, fontSize: '0.8rem' }}>{t('workspace.add')}</button>
              </div>
           </form>
         </div>
@@ -666,8 +670,8 @@ export default function TimeBlockingDashboard({ initialBlocks, selectedDate, ini
                     </select>
                   </div>
                   <div style={{ display: 'flex', gap: '0.5rem', marginTop: '0.5rem' }}>
-                    <button type="button" onClick={() => setEditingBlock(null)} style={{ flex: 1, padding: '10px', borderRadius: '6px', background: 'rgba(255,255,255,0.1)', color: '#fff', border: 'none' }}>Cancelar</button>
-                    <button type="submit" style={{ flex: 1, padding: '10px', borderRadius: '6px', background: '#fff', color: '#000', border: 'none', fontWeight: 700 }}>Guardar</button>
+                    <button type="button" onClick={() => setEditingBlock(null)} style={{ flex: 1, padding: '10px', borderRadius: '6px', background: 'rgba(255,255,255,0.1)', color: '#fff', border: 'none' }}>{t('workspace.cancel')}</button>
+                    <button type="submit" style={{ flex: 1, padding: '10px', borderRadius: '6px', background: '#fff', color: '#000', border: 'none', fontWeight: 700 }}>{t('workspace.save')}</button>
                   </div>
                 </form>
               </div>
@@ -681,7 +685,7 @@ export default function TimeBlockingDashboard({ initialBlocks, selectedDate, ini
         
         {/* Section: Tareas Launcher */}
         <div className="glass-panel" style={{ padding: '1.5rem' }}>
-          <h3 style={{ fontSize: '1rem', fontWeight: 700, marginBottom: '0.25rem' }}>Tareas Tácticas 🎯</h3>
+          <h3 style={{ fontSize: '1rem', fontWeight: 700, marginBottom: '0.25rem' }}>{t('workspace.tacticalTasks')}</h3>
           <p style={{ fontSize: '0.75rem', color: 'var(--color-text-muted)', marginBottom: '1rem' }}>
             Arrastra para agendar.
           </p>
@@ -741,7 +745,7 @@ export default function TimeBlockingDashboard({ initialBlocks, selectedDate, ini
 
         {/* Section: Métricas de Tiempo */}
         <div className="glass-panel" style={{ padding: '1.5rem' }}>
-          <h3 style={{ fontSize: '1rem', fontWeight: 700, marginBottom: '4px' }}>Métricas de Tiempo</h3>
+          <h3 style={{ fontSize: '1rem', fontWeight: 700, marginBottom: '4px' }}>{t('workspace.timeMetrics')}</h3>
           {(() => {
             const hoursBlocked = Math.round((totalMins / 60) * 10) / 10;
             return <p style={{ fontSize: '0.8rem', color: 'var(--color-text-muted)', marginBottom: '1.5rem' }}>{hoursBlocked}h de 24h ocupadas</p>;
