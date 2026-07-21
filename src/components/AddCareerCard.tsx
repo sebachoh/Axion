@@ -1,9 +1,11 @@
 'use client';
 
 import React, { useState } from 'react';
+import { useLanguage } from '@/i18n/LanguageContext';
 import { addSpecialization } from '@/app/(dashboard)/academia/careers/actions';
 
 export default function AddCareerCard() {
+  const { t } = useLanguage();
   const [isOpen, setIsOpen] = useState(false);
   const [loading, setLoading] = useState(false);
 
@@ -36,7 +38,7 @@ export default function AddCareerCard() {
       >
         <div style={{ fontSize: '2.5rem', marginBottom: '0.5rem', opacity: 0.5 }}>+</div>
         <h3 style={{ fontSize: '1.1rem', fontWeight: 500, color: 'var(--color-text-muted)' }}>
-          Nueva Especialización
+          {t('academia.careers.addCareer')}
         </h3>
       </div>
     );
@@ -47,19 +49,19 @@ export default function AddCareerCard() {
       <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
         <input 
           name="title" 
-          placeholder="Nombre de la Especialidad" 
+          placeholder={t('academia.careers.careerNamePlaceholder')} 
           required 
           style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '8px', padding: '10px', color: '#fff', fontSize: '0.9rem' }}
         />
         <input 
           name="shortCode" 
-          placeholder="Siglas (ej: AI)" 
+          placeholder={t('academia.careers.shortCodePlaceholder')} 
           maxLength={2}
           style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '8px', padding: '10px', color: '#fff', fontSize: '0.9rem' }}
         />
         <textarea 
           name="description" 
-          placeholder="Descripción futura..." 
+          placeholder={t('academia.careers.descriptionPlaceholder')} 
           style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '8px', padding: '10px', color: '#fff', fontSize: '0.8rem', minHeight: '60px', resize: 'none' }}
         />
         <div style={{ display: 'flex', gap: '0.5rem' }}>
@@ -68,7 +70,7 @@ export default function AddCareerCard() {
             disabled={loading}
             style={{ flex: 1, padding: '10px', background: 'var(--color-text)', color: 'var(--color-bg)', border: 'none', borderRadius: '8px', fontWeight: 700, cursor: 'pointer' }}
           >
-            {loading ? 'Creando...' : 'Crear'}
+            {loading ? t('academia.careers.creating') : t('academia.careers.create')}
           </button>
           <button 
             type="button" 

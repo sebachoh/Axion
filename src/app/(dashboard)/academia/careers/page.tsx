@@ -2,6 +2,7 @@ import Link from 'next/link';
 import React from 'react';
 import db from '@/infrastructure/db/sqlite';
 import { auth } from '@/auth';
+import { getDictionary } from '@/i18n/server';
 import AddCareerCard from '@/components/AddCareerCard';
 
 async function getUserCareers(userId: string) {
@@ -10,6 +11,7 @@ async function getUserCareers(userId: string) {
 }
 
 export default async function CareersPage() {
+  const { t } = await getDictionary();
   const session = await auth();
   const userId = (session?.user as any)?.id;
 
@@ -20,8 +22,8 @@ export default async function CareersPage() {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '2rem' }}>
       <header>
-        <h1 className="page-title" style={{ fontSize: '2.5rem' }}>Careers</h1>
-        <p className="page-subtitle">Academia / Especializaciones del Futuro</p>
+        <h1 className="page-title" style={{ fontSize: '2.5rem' }}>{t('academia.careers.title')}</h1>
+        <p className="page-subtitle">{t('academia.careers.subtitle')}</p>
       </header>
 
       <div style={{ 

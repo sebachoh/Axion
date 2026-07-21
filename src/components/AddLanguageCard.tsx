@@ -1,9 +1,11 @@
 'use client';
 
 import React, { useState } from 'react';
+import { useLanguage } from '@/i18n/LanguageContext';
 import { addLanguageTrack } from '@/app/(dashboard)/academia/idiomas/actions';
 
 export default function AddLanguageCard() {
+  const { t } = useLanguage();
   const [isOpen, setIsOpen] = useState(false);
   const [loading, setLoading] = useState(false);
 
@@ -50,7 +52,7 @@ export default function AddLanguageCard() {
       >
         <div style={{ fontSize: '2rem', marginBottom: '0.5rem', opacity: 0.5 }}>+</div>
         <h3 style={{ fontSize: '1rem', fontWeight: 500, color: 'var(--color-text-muted)' }}>
-          Nuevo Idioma
+          {t('academia.idiomas.addLanguage')}
         </h3>
       </div>
     );
@@ -69,7 +71,7 @@ export default function AddLanguageCard() {
         </select>
         <textarea
           name="description"
-          placeholder="Propósito para aprender este idioma..."
+          placeholder={t('academia.idiomas.addLanguagePurpose')}
           style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '8px', padding: '10px', color: '#fff', fontSize: '0.8rem', minHeight: '60px', resize: 'none' }}
         />
         <div style={{ display: 'flex', gap: '0.5rem' }}>
@@ -78,7 +80,7 @@ export default function AddLanguageCard() {
             disabled={loading}
             style={{ flex: 1, padding: '10px', background: 'var(--color-text)', color: 'var(--color-bg)', border: 'none', borderRadius: '8px', fontWeight: 700, cursor: 'pointer' }}
           >
-            {loading ? 'Añadiendo...' : 'Añadir'}
+            {loading ? t('academia.idiomas.adding') : t('academia.idiomas.add')}
           </button>
           <button
             type="button"

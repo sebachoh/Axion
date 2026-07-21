@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import db from '@/infrastructure/db/sqlite';
 import { auth } from '@/auth';
+import { getDictionary } from '@/i18n/server';
 import AddLanguageCard from '@/components/AddLanguageCard';
 
 async function getUserLanguages(userId: string) {
@@ -9,6 +10,7 @@ async function getUserLanguages(userId: string) {
 }
 
 export default async function IdiomasPage() {
+  const { t } = await getDictionary();
   const session = await auth();
   const userId = (session?.user as any)?.id;
 
@@ -19,8 +21,8 @@ export default async function IdiomasPage() {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '2rem' }}>
       <header>
-        <h1 className="page-title" style={{ fontSize: '2.4rem' }}>Centro de Idiomas</h1>
-        <p className="page-subtitle">Academia / Políglota</p>
+        <h1 className="page-title" style={{ fontSize: '2.4rem' }}>{t('academia.idiomas.title')}</h1>
+        <p className="page-subtitle">{t('academia.idiomas.subtitle')}</p>
       </header>
 
       <div style={{ 

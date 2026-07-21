@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import { useLanguage } from '@/i18n/LanguageContext';
 import { useRouter } from 'next/navigation';
 import { 
   addWord, 
@@ -87,6 +88,7 @@ const TYPE_ICONS: Record<string, string> = {
 };
 
 export default function LanguagePortal({ config, words, resources, skills, topics, langId }: Props) {
+  const { t } = useLanguage();
   const router = useRouter();
   const [tab, setTab] = useState<'vocab' | 'recursos' | 'topics' | 'stats'>('vocab');
   const [topicFilter, setTopicFilter] = useState('');
@@ -154,11 +156,11 @@ export default function LanguagePortal({ config, words, resources, skills, topic
                   <button
                     onClick={() => setShowDeleteConfirm(true)}
                     style={{ background: 'rgba(255,107,107,0.15)', border: '1px solid rgba(255,107,107,0.4)', color: '#ff6b6b', padding: '5px 14px', borderRadius: '8px', cursor: 'pointer', fontSize: '0.75rem', fontWeight: 700 }}
-                  >🗑 Eliminar idioma</button>
+                  >{t('academia.idiomas.deleteLanguage')}</button>
                 ) : (
                   <div style={{ display: 'flex', gap: '6px' }}>
-                    <button onClick={handleDeleteLanguage} style={{ background: '#ff6b6b', border: 'none', color: '#fff', padding: '5px 12px', borderRadius: '8px', cursor: 'pointer', fontSize: '0.75rem', fontWeight: 700 }}>Confirmar</button>
-                    <button onClick={() => setShowDeleteConfirm(false)} style={{ background: 'rgba(255,255,255,0.1)', border: 'none', color: '#fff', padding: '5px 12px', borderRadius: '8px', cursor: 'pointer', fontSize: '0.75rem' }}>Cancelar</button>
+                    <button onClick={handleDeleteLanguage} style={{ background: '#ff6b6b', border: 'none', color: '#fff', padding: '5px 12px', borderRadius: '8px', cursor: 'pointer', fontSize: '0.75rem', fontWeight: 700 }}>{t('academia.idiomas.confirm')}</button>
+                    <button onClick={() => setShowDeleteConfirm(false)} style={{ background: 'rgba(255,255,255,0.1)', border: 'none', color: '#fff', padding: '5px 12px', borderRadius: '8px', cursor: 'pointer', fontSize: '0.75rem' }}>{t('academia.idiomas.cancel')}</button>
                   </div>
                 )
               )}
@@ -194,10 +196,10 @@ export default function LanguagePortal({ config, words, resources, skills, topic
       {/* ──────────────── TABS ──────────────── */}
       <div className="lang-tabs-row" style={{ marginBottom: '1.5rem' }}>
         {[
-          { id: 'vocab', label: '📘 Vocabulario' },
-          { id: 'recursos', label: '📚 Recursos' },
-          { id: 'topics', label: '🎓 Temas' },
-          { id: 'stats', label: '📊 Estadísticas' },
+          { id: 'vocab', label: t('academia.idiomas.vocab') },
+          { id: 'recursos', label: t('academia.idiomas.resources') },
+          { id: 'topics', label: t('academia.idiomas.topics') },
+          { id: 'stats', label: t('academia.idiomas.stats') },
         ].map(t => (
           <button key={t.id} onClick={() => setTab(t.id as any)} style={{
             padding: '8px 20px', borderRadius: '8px', border: 'none',
@@ -214,28 +216,28 @@ export default function LanguagePortal({ config, words, resources, skills, topic
       {tab === 'vocab' && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
           <div className="glass-panel" style={{ padding: '1.5rem' }}>
-            <h3 style={{ fontSize: '1.1rem', fontWeight: 600, marginBottom: '1rem' }}>+ Nueva Palabra</h3>
+            <h3 style={{ fontSize: '1.1rem', fontWeight: 600, marginBottom: '1rem' }}>{t('academia.idiomas.newWord')}</h3>
             <form action={addWord} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: '0.75rem', alignItems: 'end' }}>
               <input type="hidden" name="lang" value={config.slug} />
               <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-                <label style={{ fontSize: '0.75rem', color: 'var(--color-text-muted)' }}>Palabra original *</label>
-                <input name="word" required placeholder={`En ${config.name}...`} style={{ padding: '9px 12px', borderRadius: '8px', border: '1px solid var(--glass-border)', background: 'transparent', color: 'var(--color-text)', outline: 'none' }} />
+                <label style={{ fontSize: '0.75rem', color: 'var(--color-text-muted)' }}>{t('academia.idiomas.originalWord')}</label>
+                <input name="word" required placeholder={`{t('academia.idiomas.originalWordPlaceholder').replace('{lang}', config.name)}`} style={{ padding: '9px 12px', borderRadius: '8px', border: '1px solid var(--glass-border)', background: 'transparent', color: 'var(--color-text)', outline: 'none' }} />
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-                <label style={{ fontSize: '0.75rem', color: 'var(--color-text-muted)' }}>Traducción *</label>
-                <input name="translation" required placeholder="En español..." style={{ padding: '9px 12px', borderRadius: '8px', border: '1px solid var(--glass-border)', background: 'transparent', color: 'var(--color-text)', outline: 'none' }} />
+                <label style={{ fontSize: '0.75rem', color: 'var(--color-text-muted)' }}>{t('academia.idiomas.translation')}</label>
+                <input name="translation" required placeholder={t('academia.idiomas.translationPlaceholder')} style={{ padding: '9px 12px', borderRadius: '8px', border: '1px solid var(--glass-border)', background: 'transparent', color: 'var(--color-text)', outline: 'none' }} />
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-                <label style={{ fontSize: '0.75rem', color: 'var(--color-text-muted)' }}>Dificultad</label>
+                <label style={{ fontSize: '0.75rem', color: 'var(--color-text-muted)' }}>{t('academia.idiomas.difficulty')}</label>
                 <select name="precision" style={{ padding: '9px 12px', borderRadius: '8px', border: '1px solid var(--glass-border)', background: 'transparent', color: 'var(--color-text)', outline: 'none' }}>
-                  <option value="easy" style={{color:'black'}}>🟢 Fácil</option>
-                  <option value="medium" style={{color:'black'}}>🟡 Media</option>
-                  <option value="hard" style={{color:'black'}}>🔴 Difícil</option>
+                  <option value="easy" style={{color:'black'}}>{t('academia.idiomas.easy')}</option>
+                  <option value="medium" style={{color:'black'}}>{t('academia.idiomas.medium')}</option>
+                  <option value="hard" style={{color:'black'}}>{t('academia.idiomas.hard')}</option>
                 </select>
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-                <label style={{ fontSize: '0.75rem', color: 'var(--color-text-muted)' }}>Tema</label>
-                <input name="topic" placeholder="Ej. Comida, Viajes..." style={{ padding: '9px 12px', borderRadius: '8px', border: '1px solid var(--glass-border)', background: 'transparent', color: 'var(--color-text)', outline: 'none' }} />
+                <label style={{ fontSize: '0.75rem', color: 'var(--color-text-muted)' }}>{t('academia.idiomas.topicLabel')}</label>
+                <input name="topic" placeholder={t('academia.idiomas.topicPlaceholder')} style={{ padding: '9px 12px', borderRadius: '8px', border: '1px solid var(--glass-border)', background: 'transparent', color: 'var(--color-text)', outline: 'none' }} />
               </div>
               <button type="submit" className="glass-button" style={{ padding: '9px', background: config.accentColor, color: '#fff', border: 'none' }}>
                 Añadir
@@ -245,8 +247,8 @@ export default function LanguagePortal({ config, words, resources, skills, topic
 
           {vocabTopics.length > 0 && (
             <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', alignItems: 'center' }}>
-              <span style={{ fontSize: '0.8rem', color: 'var(--color-text-muted)', fontWeight: 600 }}>Filtrar:</span>
-              <button onClick={() => setTopicFilter('')} style={{ padding: '4px 12px', borderRadius: '20px', border: '1px solid var(--glass-border)', background: !topicFilter ? config.accentColor : 'transparent', color: !topicFilter ? '#fff' : 'var(--color-text)', cursor: 'pointer', fontSize: '0.8rem' }}>Todos</button>
+              <span style={{ fontSize: '0.8rem', color: 'var(--color-text-muted)', fontWeight: 600 }}>{t('academia.idiomas.filterLabel')}</span>
+              <button onClick={() => setTopicFilter('')} style={{ padding: '4px 12px', borderRadius: '20px', border: '1px solid var(--glass-border)', background: !topicFilter ? config.accentColor : 'transparent', color: !topicFilter ? '#fff' : 'var(--color-text)', cursor: 'pointer', fontSize: '0.8rem' }}>{t('academia.idiomas.all')}</button>
               {vocabTopics.map(t => (
                 <button key={t} onClick={() => setTopicFilter(t)} style={{ padding: '4px 12px', borderRadius: '20px', border: '1px solid var(--glass-border)', background: topicFilter === t ? config.accentColor : 'transparent', color: topicFilter === t ? '#fff' : 'var(--color-text)', cursor: 'pointer', fontSize: '0.8rem' }}>{t}</button>
               ))}
@@ -255,20 +257,20 @@ export default function LanguagePortal({ config, words, resources, skills, topic
 
           <div className="glass-panel" style={{ padding: '1.5rem', overflowX: 'auto' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
-              <h3 style={{ fontWeight: 600, fontSize: '1.1rem' }}>Banco de Vocabulario</h3>
-              <span style={{ fontSize: '0.8rem', background: 'var(--glass-bg)', padding: '2px 10px', borderRadius: '12px' }}>{filteredWords.length} palabras</span>
+              <h3 style={{ fontWeight: 600, fontSize: '1.1rem' }}>{t('academia.idiomas.vocabBank')}</h3>
+              <span style={{ fontSize: '0.8rem', background: 'var(--glass-bg)', padding: '2px 10px', borderRadius: '12px' }}>{filteredWords.length}  {t('academia.idiomas.wordsCount')}</span>
             </div>
             {filteredWords.length === 0 ? (
-              <p style={{ textAlign: 'center', opacity: 0.5, fontStyle: 'italic', padding: '2rem' }}>Añade tu primera palabra.</p>
+              <p style={{ textAlign: 'center', opacity: 0.5, fontStyle: 'italic', padding: '2rem' }}>{t('academia.idiomas.addFirstWord')}</p>
             ) : (
               <table style={{ width: '100%', borderCollapse: 'collapse' }}>
                 <thead>
                   <tr style={{ borderBottom: '1px solid var(--glass-border)', color: 'var(--color-text-muted)', fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-                    <th style={{ padding: '0.75rem 0.5rem', textAlign: 'left', fontWeight: 600 }}>Palabra</th>
-                    <th style={{ padding: '0.75rem 0.5rem', textAlign: 'left', fontWeight: 600 }}>Traducción</th>
-                    <th style={{ padding: '0.75rem 0.5rem', textAlign: 'left', fontWeight: 600 }}>Dificultad</th>
-                    <th style={{ padding: '0.75rem 0.5rem', textAlign: 'left', fontWeight: 600 }}>Tema</th>
-                    <th style={{ padding: '0.75rem 0.5rem', textAlign: 'right', fontWeight: 600 }}>Acción</th>
+                    <th style={{ padding: '0.75rem 0.5rem', textAlign: 'left', fontWeight: 600 }}>{t('academia.idiomas.tableWord')}</th>
+                    <th style={{ padding: '0.75rem 0.5rem', textAlign: 'left', fontWeight: 600 }}>{t('academia.idiomas.tableTranslation')}</th>
+                    <th style={{ padding: '0.75rem 0.5rem', textAlign: 'left', fontWeight: 600 }}>{t('academia.idiomas.tableDifficulty')}</th>
+                    <th style={{ padding: '0.75rem 0.5rem', textAlign: 'left', fontWeight: 600 }}>{t('academia.idiomas.tableTopic')}</th>
+                    <th style={{ padding: '0.75rem 0.5rem', textAlign: 'right', fontWeight: 600 }}>{t('academia.idiomas.tableAction')}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -278,7 +280,7 @@ export default function LanguagePortal({ config, words, resources, skills, topic
                       <td style={{ padding: '0.9rem 0.5rem', color: 'var(--color-text-muted)' }}>{w.translation}</td>
                       <td style={{ padding: '0.9rem 0.5rem' }}>
                         <span style={{ padding: '3px 10px', borderRadius: '20px', background: `${PRECISION_COLORS[w.precision]}22`, color: PRECISION_COLORS[w.precision], fontSize: '0.8rem', fontWeight: 600 }}>
-                          {w.precision === 'easy' ? 'Fácil' : w.precision === 'medium' ? 'Media' : 'Difícil'}
+                          {w.precision === 'easy' ? t('academia.idiomas.easyLabel') : w.precision === 'medium' ? t('academia.idiomas.mediumLabel') : t('academia.idiomas.hardLabel')}
                         </span>
                       </td>
                       <td style={{ padding: '0.9rem 0.5rem' }}>
@@ -303,7 +305,7 @@ export default function LanguagePortal({ config, words, resources, skills, topic
         <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
-              <span style={{ fontWeight: 600 }}>Filtro actual:</span>
+              <span style={{ fontWeight: 600 }}>{t('academia.idiomas.currentFilter')}</span>
               <button 
                 onClick={() => setResourceSkillFilter(null)}
                 style={{ padding: '6px 16px', borderRadius: '20px', border: '1px solid var(--glass-border)', background: !resourceSkillFilter ? config.accentColor : 'transparent', color: !resourceSkillFilter ? '#fff' : 'var(--color-text)', cursor: 'pointer', fontSize: '0.85rem' }}
@@ -319,41 +321,41 @@ export default function LanguagePortal({ config, words, resources, skills, topic
           </div>
 
           <div className="glass-panel" style={{ padding: '1.5rem' }}>
-            <h3 style={{ fontWeight: 600, marginBottom: '1rem' }}>+ Nuevo Recurso</h3>
+            <h3 style={{ fontWeight: 600, marginBottom: '1rem' }}>{t('academia.idiomas.newResource')}</h3>
             <form action={addResource} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: '0.75rem', alignItems: 'end' }}>
               <input type="hidden" name="lang" value={config.slug} />
               <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-                <label style={{ fontSize: '0.75rem', color: 'var(--color-text-muted)' }}>Título *</label>
-                <input name="title" required placeholder="Nombre" style={{ padding: '9px 12px', borderRadius: '8px', border: '1px solid var(--glass-border)', background: 'transparent', color: 'var(--color-text)', outline: 'none' }} />
+                <label style={{ fontSize: '0.75rem', color: 'var(--color-text-muted)' }}>{t('academia.idiomas.titleLabel')}</label>
+                <input name="title" required placeholder={t('academia.idiomas.titlePlaceholder')} style={{ padding: '9px 12px', borderRadius: '8px', border: '1px solid var(--glass-border)', background: 'transparent', color: 'var(--color-text)', outline: 'none' }} />
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-                <label style={{ fontSize: '0.75rem', color: 'var(--color-text-muted)' }}>URL *</label>
+                <label style={{ fontSize: '0.75rem', color: 'var(--color-text-muted)' }}>{t('academia.idiomas.urlLabel')}</label>
                 <input name="url" type="url" required placeholder="https://..." style={{ padding: '9px 12px', borderRadius: '8px', border: '1px solid var(--glass-border)', background: 'transparent', color: 'var(--color-text)', outline: 'none' }} />
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-                <label style={{ fontSize: '0.75rem', color: 'var(--color-text-muted)' }}>Tipo</label>
+                <label style={{ fontSize: '0.75rem', color: 'var(--color-text-muted)' }}>{t('academia.idiomas.typeLabel')}</label>
                 <select name="type" style={{ padding: '9px 12px', borderRadius: '8px', border: '1px solid var(--glass-border)', background: 'transparent', color: 'var(--color-text)', outline: 'none' }}>
-                  <option value="SITIO" style={{color:'black'}}>🌐 Sitio Web</option>
-                  <option value="VIDEO" style={{color:'black'}}>🎬 Video</option>
-                  <option value="APP" style={{color:'black'}}>📱 App</option>
-                  <option value="PODCAST" style={{color:'black'}}>🎙️ Podcast</option>
-                  <option value="LIBRO" style={{color:'black'}}>📚 Libro</option>
+                  <option value="SITIO" style={{color:'black'}}>{t('academia.idiomas.typeWeb')}</option>
+                  <option value="VIDEO" style={{color:'black'}}>{t('academia.idiomas.typeVideo')}</option>
+                  <option value="APP" style={{color:'black'}}>{t('academia.idiomas.typeApp')}</option>
+                  <option value="PODCAST" style={{color:'black'}}>{t('academia.idiomas.typePodcast')}</option>
+                  <option value="LIBRO" style={{color:'black'}}>{t('academia.idiomas.typeBook')}</option>
                 </select>
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-                <label style={{ fontSize: '0.75rem', color: 'var(--color-text-muted)' }}>Habilidad</label>
+                <label style={{ fontSize: '0.75rem', color: 'var(--color-text-muted)' }}>{t('academia.idiomas.skillLabel')}</label>
                 <select name="skill" style={{ padding: '9px 12px', borderRadius: '8px', border: '1px solid var(--glass-border)', background: 'transparent', color: 'var(--color-text)', outline: 'none' }}>
-                  <option value="" style={{color:'black'}}>General</option>
+                  <option value="" style={{color:'black'}}>{t('academia.idiomas.skillGeneral')}</option>
                   {SKILLS.map(s => <option key={s.key} value={s.key} style={{color:'black'}}>{s.icon} {s.label}</option>)}
                 </select>
               </div>
-              <button type="submit" className="glass-button" style={{ padding: '9px', background: config.accentColor, color: '#fff', border: 'none' }}>Guardar</button>
+              <button type="submit" className="glass-button" style={{ padding: '9px', background: config.accentColor, color: '#fff', border: 'none' }}>{t('academia.idiomas.save')}</button>
             </form>
           </div>
 
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '1rem' }}>
             {filteredResources.length === 0 ? (
-              <p style={{ gridColumn: '1/-1', textAlign: 'center', opacity: 0.5, fontStyle: 'italic', padding: '2rem' }}>No hay recursos para este filtro.</p>
+              <p style={{ gridColumn: '1/-1', textAlign: 'center', opacity: 0.5, fontStyle: 'italic', padding: '2rem' }}>{t('academia.idiomas.noResources')}</p>
             ) : filteredResources.map(r => (
               <div key={r.id} className="glass-panel" style={{ padding: '1.5rem', position: 'relative', display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
@@ -370,7 +372,7 @@ export default function LanguagePortal({ config, words, resources, skills, topic
                   </div>
                 </div>
                 <a href={r.url} target="_blank" rel="noreferrer" className="glass-button" style={{ color: '#fff', fontSize: '0.85rem', textDecoration: 'none', background: 'rgba(255,255,255,0.05)', textAlign: 'center', padding: '8px' }}>
-                  Abrir enlace ↗
+                  {t('academia.idiomas.openLink')}
                 </a>
               </div>
             ))}
@@ -382,14 +384,14 @@ export default function LanguagePortal({ config, words, resources, skills, topic
       {tab === 'topics' && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
           <div className="glass-panel" style={{ padding: '1.5rem' }}>
-            <h3 style={{ fontSize: '1.1rem', fontWeight: 600, marginBottom: '1rem' }}>+ Nuevo Tema de Estudio</h3>
+            <h3 style={{ fontSize: '1.1rem', fontWeight: 600, marginBottom: '1rem' }}>{t('academia.idiomas.newTopic')}</h3>
             <form action={addTopic} style={{ display: 'flex', gap: '0.75rem', alignItems: 'end' }}>
               <input type="hidden" name="lang" value={config.slug} />
               <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '4px' }}>
-                <label style={{ fontSize: '0.75rem', color: 'var(--color-text-muted)' }}>Título del Tema (Gramática, Cultura, etc.) *</label>
-                <input name="title" required placeholder="Ej. El pasado perfecto (Passé Composé)" style={{ padding: '10px 14px', borderRadius: '8px', border: '1px solid var(--glass-border)', background: 'transparent', color: 'var(--color-text)', outline: 'none' }} />
+                <label style={{ fontSize: '0.75rem', color: 'var(--color-text-muted)' }}>{t('academia.idiomas.topicTitleLabel')}</label>
+                <input name="title" required placeholder={t('academia.idiomas.topicTitlePlaceholder')} style={{ padding: '10px 14px', borderRadius: '8px', border: '1px solid var(--glass-border)', background: 'transparent', color: 'var(--color-text)', outline: 'none' }} />
               </div>
-              <button type="submit" className="glass-button" style={{ padding: '10px 24px', background: config.accentColor, color: '#fff', border: 'none' }}>Crear Tema</button>
+              <button type="submit" className="glass-button" style={{ padding: '10px 24px', background: config.accentColor, color: '#fff', border: 'none' }}>{t('academia.idiomas.createTopic')}</button>
             </form>
           </div>
 
@@ -399,7 +401,7 @@ export default function LanguagePortal({ config, words, resources, skills, topic
             gap: '1rem' 
           }}>
             {topics.length === 0 ? (
-              <p style={{ gridColumn: '1/-1', textAlign: 'center', opacity: 0.5, fontStyle: 'italic', padding: '2rem' }}>Crea temas para organizar tu conocimiento profundo.</p>
+              <p style={{ gridColumn: '1/-1', textAlign: 'center', opacity: 0.5, fontStyle: 'italic', padding: '2rem' }}>{t('academia.idiomas.noTopics')}</p>
             ) : topics.map(topic => (
               <div key={topic.id} className="glass-panel" style={{ 
                 padding: editingTopicId === topic.id ? '1.5rem' : '1.25rem', 
@@ -425,7 +427,7 @@ export default function LanguagePortal({ config, words, resources, skills, topic
                   <textarea 
                     value={topicDraft}
                     onChange={e => setTopicDraft(e.target.value)}
-                    placeholder="Escribe aquí tus notas detalladas..."
+                    placeholder={t('academia.idiomas.topicDraftPlaceholder')}
                     style={{ 
                       width: '100%', minHeight: '200px', padding: '1rem', borderRadius: '8px', 
                       background: 'rgba(0,0,0,0.3)', color: '#fff', border: '1px solid var(--glass-border)',
@@ -440,7 +442,7 @@ export default function LanguagePortal({ config, words, resources, skills, topic
                     background: 'rgba(255,255,255,0.02)', padding: '0.75rem', borderRadius: '8px',
                     borderLeft: `3px solid ${config.accentColor}`, cursor: 'pointer'
                   }} onClick={() => startEditingTopic(topic)}>
-                    {topic.content || 'Sin notas.'}
+                    {topic.content || t('academia.idiomas.noNotes')}
                   </div>
                 )}
               </div>
@@ -453,28 +455,28 @@ export default function LanguagePortal({ config, words, resources, skills, topic
       {tab === 'stats' && (
         <div className="lang-stats-grid">
           <div className="glass-panel" style={{ padding: '2rem', display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
-            <h3 style={{ fontWeight: 600, fontSize: '1.2rem' }}>📊 Resumen de Vocabulario</h3>
+            <h3 style={{ fontWeight: 600, fontSize: '1.2rem' }}>{t('academia.idiomas.vocabSummary')}</h3>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
               <div style={{ textAlign: 'center', padding: '1.5rem', background: '#1dd1a122', borderRadius: 'var(--radius-sm)' }}>
                 <div style={{ fontSize: '2.5rem', fontWeight: 800, color: '#1dd1a1' }}>{words.filter(w => w.precision === 'easy').length}</div>
-                <div style={{ fontSize: '0.85rem', color: 'var(--color-text-muted)' }}>Fáciles</div>
+                <div style={{ fontSize: '0.85rem', color: 'var(--color-text-muted)' }}>{t('academia.idiomas.easyLabel')}s</div>
               </div>
               <div style={{ textAlign: 'center', padding: '1.5rem', background: '#feca5722', borderRadius: 'var(--radius-sm)' }}>
                 <div style={{ fontSize: '2.5rem', fontWeight: 800, color: '#feca57' }}>{words.filter(w => w.precision === 'medium').length}</div>
-                <div style={{ fontSize: '0.85rem', color: 'var(--color-text-muted)' }}>Medias</div>
+                <div style={{ fontSize: '0.85rem', color: 'var(--color-text-muted)' }}>{t('academia.idiomas.mediumLabel')}s</div>
               </div>
               <div style={{ textAlign: 'center', padding: '1.5rem', background: '#ff6b6b22', borderRadius: 'var(--radius-sm)' }}>
                 <div style={{ fontSize: '2.5rem', fontWeight: 800, color: '#ff6b6b' }}>{words.filter(w => w.precision === 'hard').length}</div>
-                <div style={{ fontSize: '0.85rem', color: 'var(--color-text-muted)' }}>Difíciles</div>
+                <div style={{ fontSize: '0.85rem', color: 'var(--color-text-muted)' }}>{t('academia.idiomas.hardLabel')}s</div>
               </div>
               <div style={{ textAlign: 'center', padding: '1.5rem', background: `${config.accentColor}22`, borderRadius: 'var(--radius-sm)' }}>
                 <div style={{ fontSize: '2.5rem', fontWeight: 800, color: config.accentColor }}>{words.length}</div>
-                <div style={{ fontSize: '0.85rem', color: 'var(--color-text-muted)' }}>Total</div>
+                <div style={{ fontSize: '0.85rem', color: 'var(--color-text-muted)' }}>{t('academia.idiomas.total')}</div>
               </div>
             </div>
           </div>
           <div className="glass-panel" style={{ padding: '2rem', display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
-            <h3 style={{ fontWeight: 600, fontSize: '1.2rem' }}>🎯 Recursos por Habilidad</h3>
+            <h3 style={{ fontWeight: 600, fontSize: '1.2rem' }}>{t('academia.idiomas.resourcesBySkill')}</h3>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '1rem' }}>
               {SKILLS.map(s => {
                 const count = resources.filter(r => r.skill === s.key).length;
