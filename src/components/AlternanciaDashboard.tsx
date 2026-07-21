@@ -38,8 +38,8 @@ export default function AlternanciaDashboard({ initialApps }: Props) {
     let sortableApps = [...initialApps];
     if (sortConfig !== null) {
       sortableApps.sort((a, b) => {
-        let aVal = a[sortConfig.key];
-        let bVal = b[sortConfig.key];
+        let aVal = a[sortConfig.key] || '';
+        let bVal = b[sortConfig.key] || '';
         
         if (typeof aVal === 'string' && typeof bVal === 'string') {
           aVal = aVal.toLowerCase();
