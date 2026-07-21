@@ -21,16 +21,21 @@ export default function DashboardTaskItem({ task }: DashboardTaskItemProps) {
   const [isCompleting, setIsCompleting] = useState(false);
   const [isRemoved, setIsRemoved] = useState(false);
 
-  const handleComplete = async () => {
+  const handleComplete = async (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    
+    if (isCompleting) return;
     setIsCompleting(true);
     
-    // Call server action in background
-    await updateTaskStatus(task.id, 'done');
+    // Wait for the animation to finish visually BEFORE hitting the server
+    // so Next.js doesn't reload the page and cut off the animation.
+    await new Promise(r => setTimeout(r, 400));
     
-    // Allow animation to play then remove
-    setTimeout(() => {
-      setIsRemoved(true);
-    }, 400); // match animation duration
+    setIsRemoved(true);
+    
+    // Call server action to persist and trigger router cache revalidation
+    await updateTaskStatus(task.id, 'done');
   };
 
   if (isRemoved) return null;

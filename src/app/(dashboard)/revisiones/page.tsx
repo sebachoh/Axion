@@ -1,4 +1,4 @@
-import NotionEditor from '@/components/NotionEditor';
+import NotionEditor from '@/components/NotionEditorDynamic';
 import { getPageContent } from '@/core/usecases/pageUsecases';
 
 export default async function Page() {

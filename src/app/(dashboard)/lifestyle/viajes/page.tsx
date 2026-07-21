@@ -1,5 +1,5 @@
+import NotionEditor from '@/components/NotionEditorDynamic';
 import React from 'react';
-import NotionEditor from '@/components/NotionEditor';
 import ViajesDashboard from '@/components/ViajesDashboard';
 import { getPageContent } from '@/core/usecases/pageUsecases';
 import { getTravelPins } from './actions';

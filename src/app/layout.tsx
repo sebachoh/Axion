@@ -1,14 +1,43 @@
 import type { Metadata } from 'next';
+import { Inter } from 'next/font/google';
 import './globals.css';
 import { Providers } from '@/components/Providers';
 import Script from 'next/script';
 
+const inter = Inter({ subsets: ['latin'], display: 'swap', variable: '--font-inter' });
+
 export const metadata: Metadata = {
-  title: 'Axion',
-  description: 'Your aesthetic, dynamic, and modular life management system.',
+  metadataBase: new URL('https://axion.com'),
+  title: {
+    template: '%s | Axion',
+    default: 'Axion - Tu Sistema de Gestión de Vida',
+  },
+  description: 'Axion es un sistema modular, dinámico y estético para organizar tu vida, tareas y proyectos.',
   manifest: '/manifest.json',
   icons: {
     icon: '/LogoBlanco.png',
+  },
+  keywords: ['productividad', 'gestión', 'dashboard', 'organización', 'vida', 'hábitos'],
+  openGraph: {
+    title: 'Axion - Tu Sistema de Gestión de Vida',
+    description: 'Axion es un sistema modular, dinámico y estético para organizar tu vida, tareas y proyectos.',
+    url: 'https://axion.com', // Cambiar por tu URL real
+    siteName: 'Axion',
+    images: [
+      {
+        url: '/LogoBlanco.png',
+        width: 800,
+        height: 600,
+      },
+    ],
+    locale: 'es_ES',
+    type: 'website',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Axion - Tu Sistema de Gestión de Vida',
+    description: 'Axion es un sistema modular, dinámico y estético para organizar tu vida, tareas y proyectos.',
+    images: ['/LogoBlanco.png'],
   },
 };
 
@@ -18,7 +47,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="es" suppressHydrationWarning>
+    <html lang="es" suppressHydrationWarning className={`${inter.variable} ${inter.className}`}>
       <head />
       <body className="animate-fade-in" suppressHydrationWarning>
         <Script

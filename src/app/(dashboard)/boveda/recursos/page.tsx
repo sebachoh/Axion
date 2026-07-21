@@ -1,6 +1,6 @@
+import NotionEditor from '@/components/NotionEditorDynamic';
 import VaultUI from '@/components/VaultUI';
 import { getVaultResources } from './actions';
-import NotionEditor from '@/components/NotionEditor';
 import { getPageContent } from '@/core/usecases/pageUsecases';
 
 export default async function Page() {

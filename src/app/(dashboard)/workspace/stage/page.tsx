@@ -1,7 +1,7 @@
+import NotionEditor from '@/components/NotionEditorDynamic';
 import db from '@/infrastructure/db/sqlite';
 import { auth } from '@/auth';
 import StageDashboard, { StageTask, StageProject, StageCommand } from '@/components/StageDashboard';
-import NotionEditor from '@/components/NotionEditor';
 import { getPageContent } from '@/core/usecases/pageUsecases';
 import { Briefcase } from 'lucide-react';
 import { seedStageTasksIfNeeded } from './actions';

@@ -48,6 +48,7 @@ export async function updateTaskStatus(id: string, newStatus: string) {
   const stmt = db.prepare('UPDATE tasks SET status = @newStatus WHERE id = @id AND user_id = @userId');
   await stmt.run({ id, newStatus, userId });
   revalidatePath('/workspace/tareas');
+  revalidatePath('/');
 }
 
 export async function updateTask(id: string, formData: FormData): Promise<void> {
