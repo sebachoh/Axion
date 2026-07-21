@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useTransition, useEffect, useRef, useCallback } from 'react';
+import { useLanguage } from '@/i18n/LanguageContext';
 import { motion, AnimatePresence } from 'framer-motion';
 import dynamic from 'next/dynamic';
 import { 
@@ -72,6 +73,7 @@ const PREDEFINED_EUROPE_MOROCCO = [
 ];
 
 export default function ViajesDashboard({ initialPins }: Props) {
+  const { t } = useLanguage();
   const [pins, setPins] = useState<TravelPin[]>(initialPins);
   const [activeTab, setActiveTab] = useState<'francia' | 'europa'>('francia');
   const [filterStatus, setFilterStatus] = useState<'all' | 'visited' | 'want_to_go'>('all');
@@ -311,11 +313,11 @@ export default function ViajesDashboard({ initialPins }: Props) {
           <div className="title-wrapper">
             <Map className="header-icon spinning-slow" size={36} />
             <div>
-              <h1 className="page-title">Mapas Reales GIS & Autocompletado</h1>
+              <h1 className="page-title">{t('lifestyle.viajes.pageTitle')}</h1>
               <p className="page-subtitle">
                 {activeTab === 'francia' 
-                  ? 'Conectado a la GeoAPI oficial de Francia: Encuentra al instante cualquier municipio.' 
-                  : 'Búsqueda geográfica en vivo mediante OpenStreetMap.'}
+                  ? '{t('lifestyle.viajes.pageSubtitleFr')}' 
+                  : '{t('lifestyle.viajes.pageSubtitleEu')}'}
               </p>
             </div>
           </div>
@@ -324,17 +326,17 @@ export default function ViajesDashboard({ initialPins }: Props) {
         {/* Bloques de Estadísticas Premium */}
         <div className="stats-row">
           <div className="glass-panel stat-card">
-            <span className="stat-label">Total Destinos</span>
+            <span className="stat-label">{t('lifestyle.viajes.totalDestinations')}</span>
             <span className="stat-value">{currentMapPins.length}</span>
             <div className="stat-glow glow-blue" />
           </div>
           <div className="glass-panel stat-card">
-            <span className="stat-label">Lugares Visitados</span>
+            <span className="stat-label">{t('lifestyle.viajes.visitedPlaces')}</span>
             <span className="stat-value text-emerald">{visitedCount}</span>
             <div className="stat-glow glow-emerald" />
           </div>
           <div className="glass-panel stat-card">
-            <span className="stat-label">Destinos Deseados</span>
+            <span className="stat-label">{t('lifestyle.viajes.wantedPlaces')}</span>
             <span className="stat-value text-purple">{wantToGoCount}</span>
             <div className="stat-glow glow-purple" />
           </div>
@@ -349,7 +351,7 @@ export default function ViajesDashboard({ initialPins }: Props) {
             onClick={() => handleTabChange('francia')}
           >
             <span className="tab-flag">🇫🇷</span>
-            <span className="tab-text">Francia Real (GeoAPI)</span>
+            <span className="tab-text">{t('lifestyle.viajes.tabFr')}</span>
             {activeTab === 'francia' && <motion.div layoutId="activeTabIndicator" className="tab-indicator" />}
           </button>
           <button 
@@ -357,7 +359,7 @@ export default function ViajesDashboard({ initialPins }: Props) {
             onClick={() => handleTabChange('europa')}
           >
             <span className="tab-flag">🌍</span>
-            <span className="tab-text">Europa & Marruecos</span>
+            <span className="tab-text">{t('lifestyle.viajes.tabEu')}</span>
             {activeTab === 'europa' && <motion.div layoutId="activeTabIndicator" className="tab-indicator" />}
           </button>
         </div>
@@ -368,7 +370,7 @@ export default function ViajesDashboard({ initialPins }: Props) {
             <Search size={16} className="search-icon" />
             <input 
               type="text" 
-              placeholder={activeTab === 'francia' ? 'Escribe un municipio de Francia...' : 'Buscar ciudad...'}
+              placeholder={activeTab === 'francia' ? t('lifestyle.viajes.searchFr') : t('lifestyle.viajes.searchEu')}
               value={searchQuery}
               onChange={handleSearchInputChange}
               onFocus={() => setShowDropdown(true)}
@@ -386,14 +388,14 @@ export default function ViajesDashboard({ initialPins }: Props) {
                   className="suggestions-dropdown glass-panel"
                 >
                   <div className="dropdown-title">
-                    <span>Resultados en vivo API:</span>
+                    <span>{t('lifestyle.viajes.liveResults')}</span>
                     <button className="close-dropdown" onClick={() => setShowDropdown(false)}>×</button>
                   </div>
 
                   {isSearching && suggestions.length === 0 ? (
-                    <div className="dropdown-item-loading">Consultando coordenadas oficiales...</div>
+                    <div className="dropdown-item-loading">{t('lifestyle.viajes.loadingCoords')}</div>
                   ) : suggestions.length === 0 ? (
-                    <div className="dropdown-item-empty">No se encontraron municipios coincidentes.</div>
+                    <div className="dropdown-item-empty">{t('lifestyle.viajes.noResults')}</div>
                   ) : (
                     suggestions.map((s, idx) => {
                       const isSaved = currentMapPins.some(p => p.city_name.toLowerCase() === s.name.toLowerCase());
@@ -408,7 +410,7 @@ export default function ViajesDashboard({ initialPins }: Props) {
                             {s.context && <span className="sug-context">{s.context}</span>}
                           </div>
                           <button className="sug-action-btn">
-                            {isSaved ? 'Ver Pin' : '+ Marcar'}
+                            {isSaved ? t('lifestyle.viajes.viewPin') : t('lifestyle.viajes.mark')}
                           </button>
                         </div>
                       );
@@ -450,7 +452,7 @@ export default function ViajesDashboard({ initialPins }: Props) {
           <div className="map-instructions">
             <Sparkles size={14} className="instruction-icon" />
             <span>
-              <strong>Búsqueda directa:</strong> Teclea arriba el municipio para anclar automáticamente. También puedes hacer clic sobre cualquier coordenada del mapa.
+              <strong>{t('lifestyle.viajes.instructions').split(':')[0]}:</strong> {t('lifestyle.viajes.instructions').split(':')[1]}
             </span>
           </div>
 
@@ -475,7 +477,7 @@ export default function ViajesDashboard({ initialPins }: Props) {
 
           {/* Selector Rápido Inferior de Ciudades */}
           <div className="quick-cities-tray">
-            <span className="tray-label">Centros de un clic:</span>
+            <span className="tray-label">{t('lifestyle.viajes.oneClickCenters')}</span>
             <div className="tray-scroll">
               {predefinedList.map(city => {
                 const isSaved = currentMapPins.some(p => p.city_name.toLowerCase() === city.name.toLowerCase());
@@ -509,17 +511,17 @@ export default function ViajesDashboard({ initialPins }: Props) {
                 className="glass-panel form-panel"
               >
                 <div className="form-header">
-                  <h3>{selectedPinId ? 'Editar Marcador Real' : 'Fijar Destino GPS'}</h3>
+                  <h3>{selectedPinId ? t('lifestyle.viajes.editPin') : t('lifestyle.viajes.fixPin')}</h3>
                   <button className="close-btn" onClick={() => setIsFormOpen(false)}>×</button>
                 </div>
 
                 <form onSubmit={handleSave} className="pin-form">
                   <div className="form-group">
-                    <label>Municipio / Nombre Oficial</label>
+                    <label>{t('lifestyle.viajes.cityName')}</label>
                     <input 
                       type="text" 
                       required 
-                      placeholder="Ej. París, Burdeos, Estrasburgo..." 
+                      placeholder=t('lifestyle.viajes.cityPlaceholder') 
                       value={formCity}
                       onChange={(e) => setFormCity(e.target.value)}
                       className="form-input"
@@ -527,7 +529,7 @@ export default function ViajesDashboard({ initialPins }: Props) {
                   </div>
 
                   <div className="form-group">
-                    <label>Estado de Exploración</label>
+                    <label>{t('lifestyle.viajes.explorationStatus')}</label>
                     <div className="status-selector">
                       <button 
                         type="button"
@@ -536,8 +538,8 @@ export default function ViajesDashboard({ initialPins }: Props) {
                       >
                         <CheckCircle size={16} />
                         <div>
-                          <strong>Lugares donde he ido</strong>
-                          <span>Territorio visitado</span>
+                          <strong>{t('lifestyle.viajes.visited')}</strong>
+                          <span>{t('lifestyle.viajes.visitedDesc')}</span>
                         </div>
                       </button>
 
@@ -548,8 +550,8 @@ export default function ViajesDashboard({ initialPins }: Props) {
                       >
                         <Heart size={16} />
                         <div>
-                          <strong>A donde me gustaría ir</strong>
-                          <span>Próximo destino</span>
+                          <strong>{t('lifestyle.viajes.wanted')}</strong>
+                          <span>{t('lifestyle.viajes.wantedDesc')}</span>
                         </div>
                       </button>
                     </div>
@@ -557,7 +559,7 @@ export default function ViajesDashboard({ initialPins }: Props) {
 
                   <div className="form-row-split">
                     <div className="form-group">
-                      <label>Color del Pin</label>
+                      <label>{t('lifestyle.viajes.pinColor')}</label>
                       <div className="color-input-wrapper">
                         <input 
                           type="color" 
@@ -570,7 +572,7 @@ export default function ViajesDashboard({ initialPins }: Props) {
                     </div>
 
                     <div className="form-group">
-                      <label>Coordenadas (GPS)</label>
+                      <label>{t('lifestyle.viajes.coords')}</label>
                       <div className="coord-info-gps">
                         <span>Lat: {formLat.toFixed(4)}</span>
                         <span>Lng: {formLng.toFixed(4)}</span>
@@ -579,9 +581,9 @@ export default function ViajesDashboard({ initialPins }: Props) {
                   </div>
 
                   <div className="form-group">
-                    <label>Notas del Viaje</label>
+                    <label>{t('lifestyle.viajes.notes')}</label>
                     <textarea 
-                      placeholder="Escribe memorias, itinerarios o recomendaciones..." 
+                      placeholder=t('lifestyle.viajes.notesPlaceholder') 
                       value={formNotes}
                       onChange={(e) => setFormNotes(e.target.value)}
                       className="form-textarea"
@@ -600,7 +602,7 @@ export default function ViajesDashboard({ initialPins }: Props) {
                       </button>
                     )}
                     <button type="submit" className="btn-save-full">
-                      {selectedPinId ? 'Actualizar Pin' : 'Anclar en Mapa Real'}
+                      {selectedPinId ? t('lifestyle.viajes.updatePin') : t('lifestyle.viajes.savePin')}
                     </button>
                   </div>
                 </form>
@@ -609,7 +611,7 @@ export default function ViajesDashboard({ initialPins }: Props) {
               /* Lista de Registros */
               <div className="saved-destinations-panel">
                 <div className="list-header">
-                  <h3>Registro de Marcadores ({displayedPins.length})</h3>
+                  <h3>{t('lifestyle.viajes.markersLog')} ({displayedPins.length})</h3>
                   <button 
                     className="btn-add-custom"
                     onClick={() => {
@@ -625,8 +627,8 @@ export default function ViajesDashboard({ initialPins }: Props) {
                   {displayedPins.length === 0 ? (
                     <div className="empty-pins">
                       <MapPin size={32} className="empty-icon" />
-                      <p>No tienes marcadores guardados en este mapa.</p>
-                      <span>Usa el buscador por API de municipios para empezar al instante.</span>
+                      <p>{t('lifestyle.viajes.noPins')}</p>
+                      <span>{t('lifestyle.viajes.noPinsDesc')}</span>
                     </div>
                   ) : (
                     displayedPins.map(pin => (

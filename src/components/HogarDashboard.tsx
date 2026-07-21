@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import { useLanguage } from '@/i18n/LanguageContext';
 import { 
   addHogarChore, logHogarChoreDone, deleteHogarChore,
   addShoppingItem, toggleShoppingItem, deleteShoppingItem,
@@ -42,6 +43,7 @@ interface Props {
 }
 
 export default function HogarDashboard({ initialChores, initialShoppingList, initialRentPayments }: Props) {
+  const { t } = useLanguage();
   const [shoppingFilter, setShoppingFilter] = useState<'all' | 'pending' | 'completed'>('all');
 
   // Calculate days passed helper
@@ -74,7 +76,7 @@ export default function HogarDashboard({ initialChores, initialShoppingList, ini
           <div className="glass-panel" style={{ padding: '1.5rem' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '1.5rem' }}>
               <Home size={20} style={{ color: 'var(--color-text)' }} />
-              <h3 style={{ fontSize: '1.2rem', fontWeight: 600 }}>Mantenimiento del Hogar</h3>
+              <h3 style={{ fontSize: '1.2rem', fontWeight: 600 }}>{t('lifestyle.hogar.choresTitle')}</h3>
             </div>
 
             {/* Formulario rápido para nueva tarea */}
@@ -83,16 +85,16 @@ export default function HogarDashboard({ initialChores, initialShoppingList, ini
                 type="text" 
                 name="name" 
                 required 
-                placeholder="Ej: Lavar el baño, Lavar ropa, Botar la basura..." 
+                placeholder=t('lifestyle.hogar.choresPlaceholder') 
                 style={{ padding: '10px 14px', borderRadius: '10px', border: '1px solid var(--glass-border)', background: 'rgba(255,255,255,0.05)', color: 'var(--color-text)', outline: 'none', fontSize: '0.9rem' }} 
               />
               <input 
                 type="number" 
                 name="frequency_days" 
                 min="1" 
-                placeholder="Días frec." 
+                placeholder=t('lifestyle.hogar.choresFreq') 
                 style={{ padding: '10px', borderRadius: '10px', border: '1px solid var(--glass-border)', background: 'rgba(255,255,255,0.05)', color: 'var(--color-text)', outline: 'none', fontSize: '0.9rem' }} 
-                title="Frecuencia recomendada en días (ej: 7 para una vez por semana)"
+                title=t('lifestyle.hogar.choresFreqTitle')
               />
               <button type="submit" className="glass-button" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '10px 16px', background: 'var(--color-text)', color: 'var(--color-bg)' }}>
                 <Plus size={18} />
@@ -103,7 +105,7 @@ export default function HogarDashboard({ initialChores, initialShoppingList, ini
             <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
               {initialChores.length === 0 ? (
                 <div style={{ textAlign: 'center', padding: '2rem', color: 'var(--color-text-muted)', fontStyle: 'italic', fontSize: '0.9rem' }}>
-                  Aún no registras tareas de mantenimiento en casa.
+                  {t('lifestyle.hogar.noChores')}
                 </div>
               ) : (
                 initialChores.map(chore => {
@@ -128,7 +130,7 @@ export default function HogarDashboard({ initialChores, initialShoppingList, ini
                         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                           <span style={{ fontSize: '1rem', fontWeight: 600, color: 'var(--color-text)' }}>{chore.name}</span>
                           <span style={{ fontSize: '0.7rem', color: 'var(--color-text-muted)', background: 'rgba(255,255,255,0.05)', padding: '2px 6px', borderRadius: '8px' }}>
-                            Frec: {chore.frequencyDays}d
+                            {t('lifestyle.hogar.freqDays').replace('{days}', chore.frequencyDays.toString())}
                           </span>
                         </div>
 
@@ -136,10 +138,10 @@ export default function HogarDashboard({ initialChores, initialShoppingList, ini
                           <Clock size={12} style={{ color: 'var(--color-text-muted)' }} />
                           {chore.lastDoneAt ? (
                             <span style={{ color: isOverdue ? '#ff6b6b' : 'var(--color-text-muted)' }}>
-                              Última vez: {new Date(chore.lastDoneAt).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })} ({daysPassed} {daysPassed === 1 ? 'día' : 'días'} atrás)
+                              {t('lifestyle.hogar.lastDone')} {new Date(chore.lastDoneAt).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })} ({daysPassed} {daysPassed === 1 ? t('lifestyle.hogar.dayAgo') : t('lifestyle.hogar.daysAgo')})
                             </span>
                           ) : (
-                            <span style={{ color: '#ff9f43', fontStyle: 'italic' }}>Nunca realizada aún</span>
+                            <span style={{ color: '#ff9f43', fontStyle: 'italic' }}>{t('lifestyle.hogar.neverDone')}</span>
                           )}
                         </div>
                       </div>
@@ -159,7 +161,7 @@ export default function HogarDashboard({ initialChores, initialShoppingList, ini
                             gap: '4px'
                           }}
                         >
-                          <Check size={12} /> Hecho hoy
+                          <Check size={12} /> {t('lifestyle.hogar.doneToday')}
                         </button>
                         <button 
                           onClick={() => deleteHogarChore(chore.id)}
@@ -185,7 +187,7 @@ export default function HogarDashboard({ initialChores, initialShoppingList, ini
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem', flexWrap: 'wrap', gap: '1rem' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                 <ShoppingCart size={20} style={{ color: 'var(--color-text)' }} />
-                <h3 style={{ fontSize: '1.2rem', fontWeight: 600 }}>Lista de Compras</h3>
+                <h3 style={{ fontSize: '1.2rem', fontWeight: 600 }}>{t('lifestyle.hogar.shoppingTitle')}</h3>
               </div>
               
               <div style={{ display: 'flex', background: 'rgba(255,255,255,0.05)', padding: '3px', borderRadius: '8px', gap: '2px' }}>
@@ -216,7 +218,7 @@ export default function HogarDashboard({ initialChores, initialShoppingList, ini
                 type="text" 
                 name="item_name" 
                 required 
-                placeholder="Ej: Leche, Frutas, Detergente, Papel..." 
+                placeholder=t('lifestyle.hogar.shoppingPlaceholder') 
                 style={{ flex: 1, padding: '10px 14px', borderRadius: '10px', border: '1px solid var(--glass-border)', background: 'rgba(255,255,255,0.05)', color: 'var(--color-text)', outline: 'none', fontSize: '0.9rem' }} 
               />
               <button type="submit" className="glass-button" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '10px 16px', background: 'var(--color-text)', color: 'var(--color-bg)' }}>
@@ -228,7 +230,7 @@ export default function HogarDashboard({ initialChores, initialShoppingList, ini
             <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
               {filteredShopping.length === 0 ? (
                 <div style={{ textAlign: 'center', padding: '2rem', color: 'var(--color-text-muted)', fontStyle: 'italic', fontSize: '0.9rem' }}>
-                  No hay artículos en la lista.
+                  {t('lifestyle.hogar.noShopping')}
                 </div>
               ) : (
                 filteredShopping.map(item => (
@@ -271,7 +273,7 @@ export default function HogarDashboard({ initialChores, initialShoppingList, ini
           <div className="glass-panel" style={{ padding: '1.5rem' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '1.5rem' }}>
               <DollarSign size={20} style={{ color: 'var(--color-text)' }} />
-              <h3 style={{ fontSize: '1.2rem', fontWeight: 600 }}>Pagos de Renta</h3>
+              <h3 style={{ fontSize: '1.2rem', fontWeight: 600 }}>{t('lifestyle.hogar.rentTitle')}</h3>
             </div>
 
             {/* Formulario nuevo pago de renta */}
@@ -280,7 +282,7 @@ export default function HogarDashboard({ initialChores, initialShoppingList, ini
                 type="text" 
                 name="month_year" 
                 required 
-                placeholder="Mes y Año (Mayo 2026)" 
+                placeholder=t('lifestyle.hogar.rentMonthYear') 
                 style={{ padding: '10px', borderRadius: '10px', border: '1px solid var(--glass-border)', background: 'rgba(255,255,255,0.05)', color: 'var(--color-text)', outline: 'none', fontSize: '0.9rem' }} 
               />
               <input 
@@ -289,7 +291,7 @@ export default function HogarDashboard({ initialChores, initialShoppingList, ini
                 required 
                 min="0.01" 
                 step="0.01"
-                placeholder="Monto" 
+                placeholder=t('lifestyle.hogar.rentAmount') 
                 style={{ padding: '10px', borderRadius: '10px', border: '1px solid var(--glass-border)', background: 'rgba(255,255,255,0.05)', color: 'var(--color-text)', outline: 'none', fontSize: '0.9rem' }} 
               />
               <button type="submit" className="glass-button" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '10px 16px', background: 'var(--color-text)', color: 'var(--color-bg)' }}>
@@ -301,7 +303,7 @@ export default function HogarDashboard({ initialChores, initialShoppingList, ini
             <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
               {initialRentPayments.length === 0 ? (
                 <div style={{ textAlign: 'center', padding: '2rem', color: 'var(--color-text-muted)', fontStyle: 'italic', fontSize: '0.9rem' }}>
-                  No hay registros de renta aún.
+                  {t('lifestyle.hogar.noRent')}
                 </div>
               ) : (
                 initialRentPayments.map(payment => (
@@ -313,7 +315,7 @@ export default function HogarDashboard({ initialChores, initialShoppingList, ini
                       </span>
                       {payment.isPaid && payment.paidAt && (
                         <span style={{ fontSize: '0.7rem', color: 'var(--color-text-muted)' }}>
-                          Pagado el: {new Date(payment.paidAt).toLocaleDateString('es-ES', { day: 'numeric', month: 'short' })}
+                          {t('lifestyle.hogar.paidOn')} {new Date(payment.paidAt).toLocaleDateString('es-ES', { day: 'numeric', month: 'short' })}
                         </span>
                       )}
                     </div>
@@ -345,7 +347,7 @@ export default function HogarDashboard({ initialChores, initialShoppingList, ini
                             color: 'var(--color-text)'
                           }}
                         >
-                          Pagar 💳
+                          {t('lifestyle.hogar.payBtn')}
                         </button>
                       )}
 

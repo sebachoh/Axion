@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { useLanguage } from '@/i18n/LanguageContext';
 import { RoutineTask, addRoutineTask, deleteRoutineTask, toggleRoutineTask, updateRoutineOrder } from '@/core/usecases/routineUsecases';
 import { Reorder } from 'framer-motion';
 
@@ -43,6 +44,7 @@ interface Props {
 }
 
 export default function RoutineList({ initialTasks, type, dateStr }: Props) {
+  const { t } = useLanguage();
   const [tasks, setTasks] = useState<RoutineTask[]>(initialTasks);
   const [newTaskName, setNewTaskName] = useState('');
 
@@ -84,7 +86,7 @@ export default function RoutineList({ initialTasks, type, dateStr }: Props) {
       {tasks.length > 0 && (
         <div style={{ marginBottom: '2rem' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px', fontSize: '0.9rem', fontWeight: 500 }}>
-            <span>Progreso</span>
+            <span>{t('lifestyle.routines.progress')}</span>
             <span>{Math.round((tasks.filter(t => t.isCompleted).length / tasks.length) * 100)}%</span>
           </div>
           <div style={{ height: '8px', width: '100%', background: 'rgba(0,0,0,0.1)', borderRadius: 'var(--radius-full)', overflow: 'hidden' }}>
@@ -177,7 +179,7 @@ export default function RoutineList({ initialTasks, type, dateStr }: Props) {
 
         {tasks.length === 0 && (
           <p style={{ textAlign: 'center', color: 'var(--color-text-muted)', fontSize: '0.9rem', fontStyle: 'italic', margin: '2rem 0' }}>
-            Aún no has definido ninguna rutina.
+            {t('lifestyle.routines.noRoutinesDef')}
           </p>
         )}
       </Reorder.Group>
@@ -186,7 +188,7 @@ export default function RoutineList({ initialTasks, type, dateStr }: Props) {
       <form onSubmit={handleAdd} style={{ display: 'flex', gap: '10px', marginTop: '2rem' }}>
         <input
           type="text"
-          placeholder="Añadir nuevo hábito a la rutina..."
+          placeholder=t('lifestyle.routines.addHabit')
           value={newTaskName}
           onChange={e => setNewTaskName(e.target.value)}
           style={{

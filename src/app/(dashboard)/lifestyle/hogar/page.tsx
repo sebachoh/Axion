@@ -2,6 +2,7 @@ import db from '@/infrastructure/db/sqlite';
 import { auth } from '@/auth';
 import HogarDashboard, { HogarChore, ShoppingItem, RentPayment } from '@/components/HogarDashboard';
 import { Home } from 'lucide-react';
+import TranslatedText from '@/components/TranslatedText';
 
 async function getHogarChores(userId: string): Promise<HogarChore[]> {
   const stmt = db.prepare('SELECT id, name, last_done_at as lastDoneAt, frequency_days as frequencyDays, created_at as createdAt FROM hogar_chores WHERE user_id = ? ORDER BY last_done_at ASC, created_at DESC');
@@ -53,8 +54,12 @@ export default async function HogarPage() {
           <Home size={28} />
         </div>
         <div>
-          <h1 className="page-title" style={{ fontSize: '2.5rem', fontWeight: 700, margin: 0, letterSpacing: '-0.05em' }}>Hogar</h1>
-          <p className="page-subtitle" style={{ color: 'var(--color-text-muted)', fontSize: '1rem', marginTop: '4px' }}>Seguimiento de tareas domésticas, lista de compras y control de pagos de renta</p>
+          <h1 className="page-title" style={{ fontSize: '2.5rem', fontWeight: 700, margin: 0, letterSpacing: '-0.05em' }}>
+            <TranslatedText tKey="lifestyle.hogar.title" fallback="Hogar" />
+          </h1>
+          <p className="page-subtitle" style={{ color: 'var(--color-text-muted)', fontSize: '1rem', marginTop: '4px' }}>
+            <TranslatedText tKey="lifestyle.hogar.subtitle" fallback="Seguimiento de tareas domésticas, lista de compras y control de pagos de renta" />
+          </p>
         </div>
       </header>
 

@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import { useLanguage } from '@/i18n/LanguageContext';
 
 interface HistoryItem {
   dateStr: string;
@@ -20,6 +21,7 @@ interface Props {
 }
 
 export default function HabitsAnalytics({ data }: Props) {
+  const { t } = useLanguage();
   const [period, setPeriod] = useState<'weekly' | 'monthly'>('weekly');
 
   const daysToShow = period === 'weekly' ? 7 : 28;
@@ -60,7 +62,7 @@ export default function HabitsAnalytics({ data }: Props) {
     <div style={{ marginTop: '3rem' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
         <h2 style={{ fontSize: '1.8rem', fontWeight: 600, letterSpacing: '-0.05em' }}>
-          Estadísticas de Cumplimiento
+          {t('lifestyle.habits.title')}
         </h2>
         <div style={{ display: 'flex', gap: '4px', background: 'rgba(255,255,255,0.05)', padding: '4px', borderRadius: 'var(--radius-sm)' }}>
           <button 
@@ -90,7 +92,7 @@ export default function HabitsAnalytics({ data }: Props) {
 
         {/* Global Percentage Widget */}
         <div className="glass-panel bento-item col-span-1" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '2rem' }}>
-          <span style={{ fontSize: '0.9rem', color: 'var(--color-text-muted)', marginBottom: '0.5rem', textTransform: 'uppercase', letterSpacing: '1px' }}>Progreso del Periodo</span>
+          <span style={{ fontSize: '0.9rem', color: 'var(--color-text-muted)', marginBottom: '0.5rem', textTransform: 'uppercase', letterSpacing: '1px' }}>{t('lifestyle.habits.periodProgress')}</span>
           <div style={{ position: 'relative', width: '120px', height: '120px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
             <svg width="120" height="120" viewBox="0 0 120 120" style={{ position: 'absolute', transform: 'rotate(-90deg)' }}>
               {/* Background Circle */}
@@ -102,7 +104,7 @@ export default function HabitsAnalytics({ data }: Props) {
             <span style={{ fontSize: '2rem', fontWeight: 700 }}>{Math.round(periodPercentage)}<span style={{ fontSize: '1rem' }}>%</span></span>
           </div>
           <span style={{ fontSize: '0.85rem', color: 'var(--color-text-muted)', marginTop: '1rem', textAlign: 'center' }}>
-            {data.totalTasks === 0 ? "Añade hábitos para iniciar." : "Rendimiento promedio activo."}
+            {data.totalTasks === 0 ? "{t('lifestyle.habits.noHabits')}" : "{t('lifestyle.habits.averageActive')}"}
           </span>
         </div>
 
@@ -110,11 +112,11 @@ export default function HabitsAnalytics({ data }: Props) {
         <div className="glass-panel bento-item col-span-2" style={{ padding: '2rem', display: 'flex', flexDirection: 'column' }}>
            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '1.5rem' }}>
               <div>
-                <h3 style={{ fontSize: '1.2rem', fontWeight: 600 }}>Frecuencia de Hábitos</h3>
-                <p style={{ fontSize: '0.85rem', color: 'var(--color-text-muted)' }}>Últimos {daysToShow} días</p>
+                <h3 style={{ fontSize: '1.2rem', fontWeight: 600 }}>{t('lifestyle.habits.frequency')}</h3>
+                <p style={{ fontSize: '0.85rem', color: 'var(--color-text-muted)' }}>{t('lifestyle.habits.lastDays').replace('{days}', daysToShow.toString())}</p>
               </div>
               <div style={{ background: 'var(--glass-bg-hover)', padding: '6px 14px', borderRadius: 'var(--radius-full)', fontSize: '0.8rem', fontWeight: 600 }}>
-                {data.streak} días en racha 🔥
+                {data.streak} {t('lifestyle.habits.streak')}
               </div>
            </div>
 
@@ -149,10 +151,10 @@ export default function HabitsAnalytics({ data }: Props) {
           </div>
 
           <p style={{ fontSize: '1.2rem', fontWeight: 500, lineHeight: 1.4, color: 'var(--color-text)' }}>
-             Estoy aprendiendo de ti.
+             {t('lifestyle.habits.learning')}
           </p>
           <p style={{ fontSize: '0.85rem', color: 'var(--color-text-muted)', marginTop: '0.5rem', lineHeight: 1.5 }}>
-            Acumula más días de historial para generar comparativas y descubrir patrones en tu rendimiento.
+            {t('lifestyle.habits.learningDesc')}
           </p>
         </div>
 
@@ -160,14 +162,14 @@ export default function HabitsAnalytics({ data }: Props) {
         <div className="glass-panel bento-item col-span-4" style={{ padding: '2rem' }}>
           <div style={{ marginBottom: '1.5rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <div>
-              <h3 style={{ fontSize: '1.2rem', fontWeight: 600 }}>Curva de Desempeño</h3>
-              <p style={{ fontSize: '0.85rem', color: 'var(--color-text-muted)' }}>Tendencia de cumplimiento {period === 'weekly' ? 'Semanal' : 'Mensual'}</p>
+              <h3 style={{ fontSize: '1.2rem', fontWeight: 600 }}>{t('lifestyle.habits.performanceCurve')}</h3>
+              <p style={{ fontSize: '0.85rem', color: 'var(--color-text-muted)' }}>{t('lifestyle.habits.weeklyTrend').replace(' Semanal', ' ')}{period === 'weekly' ? t('lifestyle.habits.weekly') : t('lifestyle.habits.monthly')}</p>
             </div>
           </div>
 
           {data.totalTasks === 0 ? (
              <div style={{ height: '240px', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--color-text-muted)', fontSize: '0.9rem' }}>
-                Sin datos que graficar aún.
+                {t('lifestyle.habits.noData')}
              </div>
           ) : (
             <div style={{ position: 'relative', height: '240px', width: '100%', display: 'flex', flexDirection: 'column', padding: '0 1rem' }}>
@@ -224,7 +226,7 @@ export default function HabitsAnalytics({ data }: Props) {
                 ))}
               </div>
               <div style={{ textAlign: 'center', marginTop: '4px' }}>
-                <span style={{ fontSize: '0.6rem', color: 'var(--color-text-muted)', textTransform: 'uppercase', letterSpacing: '1px' }}>Días del Periodo / Historial de Cumplimiento</span>
+                <span style={{ fontSize: '0.6rem', color: 'var(--color-text-muted)', textTransform: 'uppercase', letterSpacing: '1px' }}>{t('lifestyle.habits.axisLabel')}</span>
               </div>
             </div>
           )}
