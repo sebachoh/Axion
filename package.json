@@ -9,7 +9,7 @@
     "lint": "eslint"
   },
   "dependencies": {
-    "@libsql/client": "^0.17.3",
+    "@libsql/client": "^0.17.4",
     "@tiptap/core": "^3.28.0",
     "@tiptap/extension-table": "^3.28.0",
     "@tiptap/extension-table-cell": "^3.28.0",
